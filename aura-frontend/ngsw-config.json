@@ -1,31 +1,19 @@
 {
   "$schema": "./node_modules/@angular/service-worker/config/schema.json",
   "appData": {
-    "version": "2026.11.16",
+    "version": "2026.12.05",
     "cambios": [
       {
-        "modulo": "Nómina",
-        "texto": "El salario mínimo y el auxilio de transporte se toman por año: cada período se liquida con los valores de ley de su año (ya están los de 2026)."
+        "modulo": "Tareas",
+        "texto": "Nuevo módulo Tareas: asigne trabajo a su equipo con prioridad, fecha límite y revisión opcional. Cada usuario ve las suyas en \"Mis tareas\"."
       },
       {
-        "modulo": "Nómina",
-        "texto": "Una novedad que pasa un tope del cargo queda \"Por autorizar\" en vez de rechazarse. Autorícela con el botón ✓ y reliquide."
+        "modulo": "Tareas",
+        "texto": "En \"Tareas del equipo\" vea en qué va cada tarea: si ya la vieron, si la empezaron, si la entregaron y desde cuándo."
       },
       {
-        "modulo": "Nómina",
-        "texto": "Las horas extra y recargos que llegan de la asistencia por obra ya se liquidan, y si un empleado falla en la liquidación ahora se ve el motivo."
-      },
-      {
-        "modulo": "Cargos",
-        "texto": "Nuevo botón \"Cargar conceptos base\" en la plantilla del cargo: sueldo, auxilio, horas extra y recargos, seguridad social, aportes y provisiones."
-      },
-      {
-        "modulo": "Asistencia por obra",
-        "texto": "Importe el marcaje de todo el mes desde una plantilla de Excel: entrada, salida, descanso y estado por día; el sistema calcula las horas."
-      },
-      {
-        "modulo": "Asistencia por obra",
-        "texto": "Puede trabajar por proyecto sin crear frentes, registrar el descanso de cada día y aprobar varios días de una vez."
+        "modulo": "Tareas",
+        "texto": "Al asignar, reasignar o reabrir una tarea, el responsable recibe el aviso en la campana y por correo."
       }
     ]
   },

@@ -7,6 +7,7 @@ import { ToastModule } from 'primeng/toast';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { TopbarComponent } from '../topbar/topbar.component';
 import { HubBackComponent } from '../hub-back/hub-back.component';
+import { BottomNavComponent } from '../bottom-nav/bottom-nav.component';
 import { IndexDBService } from '../../core/services/index-db.service';
 import { StateStore } from '../../core/store/state';
 
@@ -20,6 +21,7 @@ import { StateStore } from '../../core/store/state';
     SidebarComponent,
     TopbarComponent,
     HubBackComponent,
+    BottomNavComponent,
   ],
   templateUrl: './main-layout.component.html',
   styleUrls: ['./main-layout.component.scss'],
@@ -28,6 +30,16 @@ export class MainLayoutComponent implements OnInit {
   public sidebarCollapsed = false;
   public isCajero = false;
   public drawerOpen = false;
+  /**
+   * Teléfono: pantallas que ocupan todo el alto con su propia barra de acción
+   * (el POS con "Cobrar"). Sin barra inferior ni márgenes alrededor.
+   */
+  public pantallaCompleta = false;
+
+  private marcarPantallaCompleta(url: string): void {
+    const ruta = url.split(/[?#]/)[0];
+    this.pantallaCompleta = ruta === '/pos' || ruta.startsWith('/pos/');
+  }
 
   public readonly state = inject(StateStore);
 
@@ -35,9 +47,11 @@ export class MainLayoutComponent implements OnInit {
     // Tablet: elegir una pantalla del menú lo cierra (va encima del contenido).
     inject(Router).events
       .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => {
+      .subscribe((e) => {
+        this.marcarPantallaCompleta((e as NavigationEnd).urlAfterRedirects);
         if (this.state.isTablet() && !this.isCajero) this.sidebarCollapsed = true;
       });
+    this.marcarPantallaCompleta(inject(Router).url);
 
     effect(() => {
       if (this.state.isMobile()) {

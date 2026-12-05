@@ -1,0 +1,189 @@
+<p-dialog
+  [visible]="visible"
+  (visibleChange)="$event ? null : cerrar()"
+  [header]="tarea ? 'Tarea #' + tarea.id : 'Tarea'"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '680px', maxWidth: '96vw' }"
+  styleClass="aura-dialog"
+>
+  <div class="td" *ngIf="tarea && !cargando; else cargandoTpl">
+    <!-- Cabecera -->
+    <div class="td-head">
+      <h2 class="td-titulo">{{ tarea.titulo }}</h2>
+      <div class="td-tags">
+        <p-tag [value]="estados[tarea.estado].label" [severity]="estados[tarea.estado].severidad" [rounded]="true" />
+        <p-tag
+          [value]="'Prioridad ' + prioridades[tarea.prioridad].label.toLowerCase()"
+          [severity]="prioridades[tarea.prioridad].severidad"
+          [rounded]="true"
+        />
+        <span class="td-vence" [class.td-vence--mal]="tarea.vencida" *ngIf="vencimiento">
+          <i class="pi pi-clock"></i> {{ vencimiento }}
+        </span>
+      </div>
+    </div>
+
+    <div class="td-aviso td-aviso--warn" *ngIf="tarea.estado === 'DEVUELTA'">
+      <i class="pi pi-replay"></i>
+      La devolvieron: mira el último comentario, corrige y vuelve a marcarla como terminada.
+    </div>
+    <div class="td-aviso td-aviso--info" *ngIf="tarea.estado === 'EN_REVISION'">
+      <i class="pi pi-hourglass"></i>
+      Entregada: espera la revisión de {{ tarea.asignadoPorNombre }}.
+    </div>
+
+    <!-- Datos -->
+    <dl class="td-datos">
+      <div>
+        <dt>Asignada a</dt>
+        <dd>{{ tarea.asignadoNombre }}</dd>
+      </div>
+      <div>
+        <dt>Asignada por</dt>
+        <dd>{{ tarea.asignadoPorNombre }}</dd>
+      </div>
+      <div>
+        <dt>Fecha límite</dt>
+        <dd>{{ tarea.fechaLimite ? (tarea.fechaLimite | date: 'dd/MM/yyyy') : 'Sin fecha' }}</dd>
+      </div>
+      <div>
+        <dt>Revisión</dt>
+        <dd>{{ tarea.requiereRevision ? 'La aprueba quien la asignó' : 'Queda hecha al terminarla' }}</dd>
+      </div>
+    </dl>
+
+    <p class="td-desc" *ngIf="tarea.descripcion">{{ tarea.descripcion }}</p>
+
+    <!-- Progreso: en qué etapa va y cuándo pasó cada una -->
+    <div class="td-seccion">
+      <span class="td-seccion__titulo">Progreso</span>
+      <p-timeline [value]="etapas" layout="horizontal" align="top" styleClass="td-prog">
+        <ng-template pTemplate="marker" let-e>
+          <span class="td-prog__marca" [attr.data-tono]="e.tono"><i [class]="e.icon"></i></span>
+        </ng-template>
+        <ng-template pTemplate="content" let-e>
+          <div class="td-prog__info" [attr.data-tono]="e.tono">
+            <strong>{{ e.label }}</strong>
+            <small *ngIf="e.fecha">{{ e.fecha | date: 'dd/MM/yy' }}<br />{{ e.fecha | date: 'h:mm a' }}</small>
+            <small *ngIf="!e.fecha && e.tono === 'actual'">En esta etapa</small>
+            <small *ngIf="!e.fecha && e.tono === 'alerta'">La está corrigiendo</small>
+            <small *ngIf="!e.fecha && e.tono === 'futura'">—</small>
+          </div>
+        </ng-template>
+      </p-timeline>
+    </div>
+
+    <!-- Historial -->
+    <div class="td-seccion">
+      <span class="td-seccion__titulo">Historial</span>
+      <div class="td-hist">
+        <p-timeline [value]="tarea.historial" align="left" styleClass="td-hist__linea-tiempo">
+          <ng-template pTemplate="marker" let-h>
+            <span class="td-hist__marca" [class.td-hist__marca--nota]="h.tipo === 'NOTA'"><i [class]="iconoHistorial(h)"></i></span>
+          </ng-template>
+          <ng-template pTemplate="content" let-h>
+            <div class="td-hist__item">
+              <div class="td-hist__linea">
+                <strong>{{ h.usuarioNombre || 'Sistema' }}</strong> {{ textoHistorial(h).toLowerCase() }}
+                <span class="td-hist__fecha">{{ h.createdAt | date: 'dd/MM/yyyy h:mm a' }}</span>
+              </div>
+              <p class="td-hist__nota" *ngIf="h.nota">{{ h.nota }}</p>
+            </div>
+          </ng-template>
+        </p-timeline>
+      </div>
+    </div>
+
+    <!-- Comentar -->
+    <div class="td-comentar" *ngIf="abierta && !pidiendo">
+      <textarea
+        pTextarea
+        rows="2"
+        maxlength="1000"
+        [(ngModel)]="comentario"
+        placeholder="Escribe un comentario…"
+      ></textarea>
+      <button
+        pButton
+        type="button"
+        icon="pi pi-send"
+        class="p-button-outlined"
+        label="Comentar"
+        [disabled]="!comentario.trim() || trabajando"
+        (click)="comentar()"
+      ></button>
+    </div>
+
+    <!-- Nota de la acción -->
+    <div class="td-nota" *ngIf="pidiendo">
+      <label>
+        {{ info(pidiendo).label }}
+        <span class="required" *ngIf="info(pidiendo).nota === 'obligatoria'">*</span>
+      </label>
+      <textarea
+        pTextarea
+        rows="3"
+        maxlength="1000"
+        [(ngModel)]="nota"
+        [placeholder]="info(pidiendo).placeholder ?? ''"
+      ></textarea>
+    </div>
+  </div>
+
+  <ng-template #cargandoTpl>
+    <div class="td">
+      <p-skeleton height="2.5rem" />
+      <p-skeleton height="4rem" />
+      <p-skeleton height="8rem" />
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer" *ngIf="tarea">
+      <ng-container *ngIf="pidiendo; else accionesTpl">
+        <button pButton type="button" label="Volver" class="p-button-text" (click)="pidiendo = null"></button>
+        <button
+          pButton
+          type="button"
+          [label]="info(pidiendo).label"
+          [icon]="info(pidiendo).icon"
+          [class]="info(pidiendo).clase"
+          [loading]="trabajando"
+          [disabled]="info(pidiendo).nota === 'obligatoria' && !nota.trim()"
+          (click)="confirmar()"
+        ></button>
+      </ng-container>
+      <ng-template #accionesTpl>
+        <button
+          *ngIf="puedeEditar"
+          pButton
+          type="button"
+          label="Editar"
+          icon="pi pi-pencil"
+          class="p-button-text td-izq"
+          (click)="editar.emit(tarea); cerrar()"
+        ></button>
+        <button
+          *ngFor="let a of accionesEstado"
+          pButton
+          type="button"
+          [label]="info(a).label"
+          [icon]="info(a).icon"
+          [class]="info(a).clase"
+          [loading]="trabajando && !info(a).nota"
+          (click)="accion(a)"
+        ></button>
+        <button
+          *ngIf="!accionesEstado.length"
+          pButton
+          type="button"
+          label="Cerrar"
+          class="p-button-text"
+          (click)="cerrar()"
+        ></button>
+      </ng-template>
+    </div>
+  </ng-template>
+</p-dialog>

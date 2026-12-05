@@ -1,0 +1,119 @@
+<p-dialog
+  [visible]="visible"
+  (visibleChange)="$event ? null : cerrar()"
+  [header]="titulo"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '560px', maxWidth: '96vw' }"
+  styleClass="aura-dialog"
+>
+  <div class="form-container">
+    <div class="field">
+      <label for="tarea-titulo">Qué hay que hacer <span class="required">*</span></label>
+      <input
+        id="tarea-titulo"
+        type="text"
+        pInputText
+        [(ngModel)]="form.titulo"
+        maxlength="150"
+        autocomplete="off"
+        placeholder="Ej: Actualizar el stock con la compra de Postobón"
+        [class.ng-invalid]="intentado && !form.titulo.trim()"
+        [class.ng-dirty]="intentado"
+      />
+      <small class="p-error" *ngIf="intentado && !form.titulo.trim()">Escriba qué hay que hacer.</small>
+    </div>
+
+    <div class="field">
+      <label for="tarea-desc">Detalle <span class="optional">(opcional)</span></label>
+      <textarea
+        id="tarea-desc"
+        pTextarea
+        rows="3"
+        maxlength="4000"
+        [(ngModel)]="form.descripcion"
+        placeholder="Instrucciones, número de factura, proveedor…"
+      ></textarea>
+    </div>
+
+    <div class="field">
+      <label>Asignar a <span class="required">*</span></label>
+      <p-dropdown
+        [options]="usuarios"
+        [(ngModel)]="form.asignadoA"
+        optionValue="id"
+        optionLabel="nombre"
+        [filter]="true"
+        filterBy="nombre,username,cargo"
+        placeholder="Elija un usuario"
+        appendTo="body"
+        styleClass="w-full"
+        [class.ng-invalid]="intentado && !form.asignadoA"
+        [class.ng-dirty]="intentado"
+      >
+        <ng-template let-u pTemplate="item">
+          <div class="tf-usuario">
+            <span>{{ u.nombre }}</span>
+            <small>{{ u.cargo || u.username }}</small>
+          </div>
+        </ng-template>
+      </p-dropdown>
+      <small class="p-error" *ngIf="intentado && !form.asignadoA">Elija a quién se le asigna.</small>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Prioridad</label>
+        <p-dropdown
+          [options]="prioridadOpts"
+          [(ngModel)]="form.prioridad"
+          optionValue="value"
+          optionLabel="label"
+          appendTo="body"
+          styleClass="w-full"
+        />
+      </div>
+      <div class="field">
+        <label>Fecha límite <span class="optional">(opcional)</span></label>
+        <p-datepicker
+          [(ngModel)]="fechaLimite"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          [showClear]="true"
+          [minDate]="hoy"
+          appendTo="body"
+          styleClass="w-full"
+          placeholder="Sin fecha"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>¿Debe revisarla antes de darla por hecha?</label>
+      <p-dropdown
+        [options]="revisionOpts"
+        [(ngModel)]="form.requiereRevision"
+        optionValue="value"
+        optionLabel="label"
+        appendTo="body"
+        styleClass="w-full"
+      />
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer">
+      <button pButton type="button" label="Cancelar" class="p-button-text" (click)="cerrar()"></button>
+      <button
+        pButton
+        type="button"
+        [label]="tarea ? 'Guardar cambios' : 'Asignar tarea'"
+        icon="pi pi-send"
+        class="btn-aura"
+        [loading]="guardando"
+        (click)="guardar()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

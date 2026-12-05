@@ -54,12 +54,14 @@ type DestinoEfectivo = 'CAJA' | 'OTRO_DIA' | 'CUENTA';
  * corregir factura por factura. Lo que no se aplique queda como anticipo.
  */
 import { CuentaAutocompleteComponent } from '../../../shared/components/cuenta-autocomplete/cuenta-autocomplete.component';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 
 @Component({
   selector: 'app-recibo-caja-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     CuentaAutocompleteComponent,
     CommonModule,
     FormsModule,

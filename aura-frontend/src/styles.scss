@@ -30,6 +30,7 @@
   --aura-info: #3b82f6;
   --sidebar-width: 260px;
   --sidebar-collapsed: 72px;
+  --bottom-nav-h: 62px;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
   --shadow-md: 0 4px 16px rgba(46, 108, 246, 0.12);
   --shadow-lg: 0 8px 32px rgba(46, 108, 246, 0.18);
@@ -854,5 +855,634 @@ body {
   }
   i {
     font-size: 0.75rem;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ─── TELÉFONO (< 768px): se ve como app ───────────────────────────────────
+// Todo va dentro de media queries: en el computador no cambia nada.
+// Sobrescribe estilos de los componentes (ancho fijo de diálogos, grillas de
+// varias columnas…) para que los ~170 módulos se adapten sin tocarlos uno a uno.
+// ═══════════════════════════════════════════════════════════════════════════
+
+// En pantallas táctiles el tooltip se queda pegado al tocar: se oculta.
+@media (hover: none) {
+  .p-tooltip {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  // ── Inputs: 16px evita que iOS haga zoom al tocar un campo ────────────────
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select,
+  .p-inputtext,
+  .p-select-label,
+  .p-dropdown-label,
+  .p-multiselect-label {
+    font-size: 16px !important;
+  }
+
+  // ── Botones con texto: área táctil de 42px ────────────────────────────────
+  .p-button:not(.p-button-icon-only):not(.p-button-sm):not(.p-button-text):not(.p-button-link) {
+    min-height: 42px;
+  }
+
+  // ── Contenedor de página y card estándar del módulo ──────────────────────
+  .page {
+    padding: 0 0 0.5rem !important;
+  }
+
+  .card,
+  .aura-card {
+    border-radius: 14px;
+  }
+
+  .card .card-content {
+    padding: 1rem;
+  }
+
+  .card-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    padding: 1rem;
+
+    // Nada del encabezado (filtros, selects con texto largo) ensancha la página
+    > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .header-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+
+      i {
+        font-size: 0.95rem;
+      }
+    }
+
+    .title {
+      font-size: 1.1rem;
+    }
+
+    .card-head__actions {
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .card-head__btns {
+      justify-content: stretch;
+
+      > * {
+        flex: 1 1 auto;
+      }
+
+      .p-button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    // Buscador a todo el ancho; filtros y total debajo
+    .card-head__search {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+
+      .search-wrap {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+    }
+  }
+
+  .search-wrap,
+  .search-wrap .search-input {
+    width: 100% !important;
+  }
+
+  .card-footer,
+  .dialog-footer {
+    flex-wrap: wrap;
+
+    > * {
+      flex: 1 1 140px;
+    }
+
+    .p-button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .card-footer {
+    padding: 0.85rem 1rem;
+  }
+
+  // Encabezados de módulo con el patrón anterior (module-header / toolbar)
+  .module-header,
+  .table-toolbar {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    .header-actions,
+    .toolbar-right {
+      width: 100%;
+      flex-wrap: wrap;
+    }
+  }
+
+  .p-toolbar {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  // ── Grillas de formulario: una sola columna ──────────────────────────────
+  .form-grid,
+  .form-grid-2,
+  .form-grid-3,
+  .form-row,
+  .field-row,
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .three-cols,
+  .two-cols,
+  .info-grid,
+  .detalle-info-grid,
+  .nf-row,
+  .nota-grid,
+  .cb-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+
+    > * {
+      grid-column: 1 / -1 !important;
+    }
+  }
+
+  // Indicadores: dos por fila
+  .kpi-grid,
+  .stats-grid,
+  .resumen-grid,
+  .totales-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+
+    > * {
+      grid-column: auto !important;
+    }
+  }
+
+  // ── Diálogos: pantalla completa, botones abajo ───────────────────────────
+  .p-dialog-mask {
+    padding: 0 !important;
+  }
+
+  .p-dialog:not(.p-confirmdialog) {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none;
+
+    .p-dialog-header {
+      padding: calc(0.85rem + env(safe-area-inset-top)) 1rem 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .p-dialog-content {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 1rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .p-dialog-footer {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+
+      > * {
+        flex: 1 1 120px;
+        margin: 0 !important;
+      }
+
+      .p-button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  }
+
+  // Confirmaciones: tarjeta centrada, no pantalla completa
+  .p-confirmdialog {
+    width: calc(100vw - 2rem) !important;
+    max-width: 420px !important;
+
+    .p-dialog-footer {
+      display: flex;
+      gap: 0.5rem;
+
+      .p-button {
+        flex: 1;
+        margin: 0 !important;
+        justify-content: center;
+      }
+    }
+  }
+
+  // Paneles laterales (drawer)
+  .p-drawer-left,
+  .p-drawer-right {
+    width: 92vw !important;
+    max-width: 420px;
+  }
+
+  // ── Tablas: scroll horizontal ordenado y celdas compactas ────────────────
+  .p-datatable {
+    .p-datatable-table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .p-datatable-thead > tr > th {
+      padding: 0.65rem 0.7rem;
+      font-size: 0.68rem;
+      white-space: nowrap;
+    }
+
+    .p-datatable-tbody > tr > td {
+      padding: 0.65rem 0.7rem;
+      font-size: 0.84rem;
+    }
+
+    .p-datatable-header {
+      padding: 0.75rem;
+    }
+  }
+
+  // Paginador: centrado, sin "filas por página"
+  .p-paginator {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.5rem;
+
+    .p-paginator-current {
+      flex-basis: 100%;
+      text-align: center;
+      order: -1;
+      height: auto;
+      padding: 0 0 0.25rem;
+    }
+
+    .p-paginator-rpp-dropdown,
+    .p-paginator-jtp-dropdown {
+      display: none !important;
+    }
+
+    .p-paginator-page,
+    .p-paginator-first,
+    .p-paginator-prev,
+    .p-paginator-next,
+    .p-paginator-last {
+      min-width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+
+  // ── Pestañas: se deslizan de lado en vez de apretarse ────────────────────
+  .p-tablist-tab-list {
+    flex-wrap: nowrap;
+  }
+
+  // En PrimeNG 18 el contenedor es .p-tablist-content y solo hace scroll con
+  // [scrollable]; sin eso las pestañas empujaban toda la página de lado.
+  .p-tablist {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .p-tablist-content,
+  .p-tablist-viewport {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .p-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  // Select con un valor largo: se corta con "…" en vez de ensanchar la página
+  .p-select,
+  .p-dropdown {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .p-select-label,
+  .p-dropdown-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // ── Listas desplegables: caben en la pantalla, opciones fáciles de tocar ─
+  .p-select-overlay,
+  .p-dropdown-panel,
+  .p-multiselect-overlay,
+  .p-autocomplete-overlay,
+  .cmp-dd-panel {
+    max-width: calc(100vw - 16px) !important;
+  }
+
+  .p-select-option,
+  .p-dropdown-item,
+  .p-multiselect-option,
+  .p-autocomplete-option {
+    min-height: 44px;
+    white-space: normal;
+  }
+
+  // Calendario: cabe en la pantalla
+  .p-datepicker-panel:not(.p-datepicker-panel-inline) {
+    min-width: 0 !important;
+    width: min(340px, calc(100vw - 16px)) !important;
+    max-width: calc(100vw - 16px) !important;
+  }
+
+  // ── Toast: ancho completo arriba ─────────────────────────────────────────
+  .p-toast.p-toast-top-right,
+  .p-toast.p-toast-top-left,
+  .p-toast.p-toast-top-center {
+    top: calc(0.5rem + env(safe-area-inset-top)) !important;
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    width: auto !important;
+    transform: none !important;
+  }
+
+  .p-overlaypanel {
+    max-width: calc(100vw - 16px);
+  }
+}
+
+// ─── Tablas de líneas como tarjetas (directiva appTablaTarjetas) ───────────
+// Cada fila es una tarjeta: la primera celda (producto, cuenta…) arriba a lo
+// ancho; el resto "Columna ····· valor"; las acciones abajo a la derecha.
+@media (max-width: 767.98px) {
+  .tabla-tarjetas {
+    .p-datatable-table-container,
+    .p-datatable-wrapper {
+      overflow: visible !important;
+      max-height: none !important;
+    }
+
+    // <p-table appTablaTarjetas> (la tabla va adentro) y <table appTablaTarjetas>
+    &:is(table),
+    table,
+    tbody {
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    thead {
+      display: none !important;
+    }
+
+    tbody > tr {
+      display: block !important;
+      position: relative;
+      margin: 0 0 0.75rem;
+      padding: 0.35rem 0.85rem 0.25rem;
+      border: 1px solid var(--aura-border) !important;
+      border-radius: 14px;
+      background: var(--aura-surface) !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    tbody > tr > td {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: 0.45rem 0 !important;
+      border: 0 !important;
+      border-bottom: 1px dashed #edf1f6 !important;
+      background: transparent !important;
+      text-align: right !important;
+      position: static !important;
+
+      // Nombre de la columna (siempre en la fuente normal, aunque la celda sea mono)
+      &::before {
+        content: attr(data-label);
+        flex: 0 0 38%;
+        text-align: left;
+        font-family: "Outfit", sans-serif;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: normal;
+        text-transform: none;
+        color: var(--aura-text-muted);
+        line-height: 1.2;
+      }
+
+      // Celda con varias piezas (texto + detalle): apiladas a la derecha
+      &:has(> :nth-child(2)):not([data-tt-principal]):not([data-tt-acciones]):not([data-tt-check]) {
+        display: grid !important;
+        grid-template-columns: 38% minmax(0, 1fr);
+        column-gap: 0.75rem;
+        row-gap: 0.15rem;
+        align-items: start;
+
+        &::before {
+          grid-row: 1 / span 6;
+          align-self: center;
+        }
+
+        > * {
+          grid-column: 2;
+          justify-self: end;
+          max-width: 100%;
+        }
+      }
+
+      &:not([data-label])::before,
+      &[data-label=""]::before {
+        display: none;
+      }
+
+      // El contenido va a la derecha con su tamaño (etiquetas, montos);
+      // los campos de formulario sí ocupan todo el resto (reglas de abajo).
+      > * {
+        flex: 0 1 auto;
+        min-width: 0;
+      }
+
+      .p-inputnumber,
+      .p-inputtext,
+      .p-select,
+      .p-dropdown,
+      .p-autocomplete,
+      .p-datepicker,
+      p-inputnumber,
+      p-dropdown,
+      p-select,
+      p-autocomplete,
+      input,
+      select,
+      textarea {
+        width: 100% !important;
+        max-width: none !important;
+      }
+
+      .p-inputnumber-input {
+        text-align: right;
+      }
+
+      // Celda principal: arriba, a lo ancho, con su rótulo encima
+      &[data-tt-principal] {
+        display: block !important;
+        text-align: left !important;
+        padding-top: 0.6rem !important;
+
+        &::before {
+          display: block;
+          margin-bottom: 0.35rem;
+        }
+      }
+
+      // Número de línea (#): insignia en la esquina de la tarjeta
+      &[data-tt-indice] {
+        position: absolute !important;
+        top: 0.55rem;
+        right: 0.85rem;
+        width: auto !important;
+        padding: 0.05rem 0.5rem !important;
+        border: 0 !important;
+        border-radius: 999px;
+        background: var(--aura-bg) !important;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--aura-text-muted);
+
+        &::before {
+          display: none;
+        }
+      }
+
+      // Casilla de selección antes de la principal
+      &[data-tt-check] {
+        justify-content: flex-start;
+        border-bottom: 0 !important;
+        padding-bottom: 0 !important;
+
+        &::before {
+          display: none;
+        }
+
+        > * {
+          flex: 0 0 auto;
+        }
+      }
+
+      // Acciones: sin rótulo, abajo a la derecha
+      &[data-tt-acciones] {
+        justify-content: flex-end;
+        gap: 0.25rem;
+        border-bottom: 0 !important;
+
+        &::before {
+          display: none;
+        }
+
+        > * {
+          flex: 0 0 auto;
+        }
+      }
+
+      &:last-child {
+        border-bottom: 0 !important;
+      }
+
+      // Mensaje de tabla vacía
+      &[colspan] {
+        display: block !important;
+        text-align: center !important;
+
+        &::before {
+          display: none;
+        }
+      }
+    }
+
+    // Fila de mensaje (vacío/cargando): sin tarjeta
+    tbody > tr:has(> td[colspan]:only-child) {
+      border: 0 !important;
+      box-shadow: none;
+      background: transparent !important;
+    }
+
+    // Totales al pie de la tabla
+    tfoot {
+      display: block !important;
+
+      > tr {
+        display: flex !important;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+        padding: 0.6rem 0.85rem;
+        border-radius: 12px;
+        background: var(--aura-bg);
+
+        > td {
+          display: block !important;
+          width: auto !important;
+          padding: 0.15rem 0 !important;
+          border: 0 !important;
+          background: transparent !important;
+
+          &:empty {
+            display: none !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+// PrimeFlex: en teléfonos angostos las columnas fijas (col-6, col-4…) se apilan.
+// Las responsivas (sm:/md:) siguen funcionando desde 576px.
+@media (max-width: 575.98px) {
+  .grid > [class*="col-"]:not([class*="col-fixed"]),
+  .formgrid.grid > [class*="col-"] {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
   }
 }

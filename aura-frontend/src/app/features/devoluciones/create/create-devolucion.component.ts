@@ -47,6 +47,7 @@ import {
 } from '../../../shared/components/serial-picker/serial-picker.component';
 import { SerialProductoService } from '../../../core/services/serial-producto.service';
 import { ModalTirillaComponent } from '../../pos/components/modal-tirilla/modal-tirilla.component';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 
 interface DetalleRow {
   /** Línea de la venta: de ahí salen los seriales que se pueden devolver. */
@@ -77,6 +78,7 @@ interface AgregadoRow {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     CommonModule,
     FormsModule,
     ButtonModule,

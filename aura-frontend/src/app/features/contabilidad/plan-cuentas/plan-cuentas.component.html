@@ -85,6 +85,13 @@
             <div class="cuenta">
               <p-treeTableToggler [rowNode]="rowNode" />
               <span class="codigo" [ngClass]="'codigo--n' + c.nivel">{{ c.codigo }}</span>
+              <!-- Teléfono: la columna Naturaleza se oculta; queda esta marca -->
+              <span
+                class="nat-movil"
+                [class.debito]="c.naturaleza === 'DEBITO'"
+                [class.credito]="c.naturaleza === 'CREDITO'"
+                [attr.aria-label]="c.naturaleza === 'DEBITO' ? 'Débito' : 'Crédito'"
+              >{{ c.naturaleza === "DEBITO" ? "D" : "C" }}</span>
               <span class="nombre" [class.nombre--fuerte]="c.nivel <= 2">{{ c.nombre }}</span>
               <i *ngIf="c.esMedioPago" class="pi pi-wallet medio-pago" pTooltip="Medio de pago"></i>
             </div>
@@ -114,7 +121,7 @@
             />
           </td>
           <td>
-            <div style="display: flex; gap: 0.25rem; justify-content: flex-end">
+            <div class="acciones">
               <button *appPuede="'contabilidad.plan-de-cuentas:CREAR'"
                 pButton
                 icon="pi pi-plus"

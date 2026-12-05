@@ -8,6 +8,7 @@ export type TipoNotificacion =
   | 'FACTURAS_VENCIDAS'
   | 'FACTURAS_POR_VENCER'
   | 'ACUERDOS_INCUMPLIDOS'
+  | 'TAREA_NUEVA'
   | 'CUOTAS_POR_VENCER';
 
 export interface NotificacionModel {

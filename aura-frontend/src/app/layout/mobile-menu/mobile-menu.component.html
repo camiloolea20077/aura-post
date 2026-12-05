@@ -1,84 +1,95 @@
-<!-- Botón hamburguesa -->
-<button
-  class="mobile-menu-btn"
-  (click)="toggle()"
-  pTooltip="Menú"
-  tooltipPosition="bottom"
->
-  <i class="pi pi-bars"></i>
-</button>
-
-<!-- Overlay -->
+<!-- Fondo: tocar afuera cierra -->
 @if (open) {
   <div class="mobile-menu-overlay" (click)="close()"></div>
 }
 
-<!-- Menú flotante -->
-<div class="mobile-menu" [class.open]="open">
+<!-- Panel -->
+<aside class="mobile-menu" [class.open]="open" [attr.aria-hidden]="!open">
   <div class="mobile-menu-header">
     <div class="user-info">
       <div class="user-avatar">{{ userName | slice: 0 : 1 }}</div>
       <div class="user-details">
         <span class="user-name">{{ userName }}</span>
-        <span class="user-role">{{ stateStore.role() }}</span>
+        <span class="user-role">{{ empresaNombre || stateStore.role() }}</span>
       </div>
     </div>
-    <button class="close-btn" (click)="close()">
+    <button type="button" class="close-btn" (click)="close()" aria-label="Cerrar menú">
       <i class="pi pi-times"></i>
     </button>
   </div>
 
   <div class="mobile-menu-content">
+    <!-- Sede y accesos del usuario (los pone el topbar) -->
+    <ng-content />
+
+    <p class="menu-section-label">Módulos</p>
+
     @for (group of stateStore.menuGroups(); track group.label) {
-      @if (group.hubRoute) {
-        <!-- Grupo con centro propio: un solo enlace (los ítems viven en el centro) -->
-        <div class="menu-group">
+      <div class="menu-group">
+        @if (group.hubRoute) {
+          <!-- Grupo con centro propio: un solo enlace (los ítems viven en el centro) -->
           <a
             class="group-header group-header--link"
             [routerLink]="group.hubRoute"
-            (click)="onNavigate()"
+            routerLinkActive="active"
+            (click)="close()"
           >
+            <span class="group-icon"><i [class]="group.icon"></i></span>
             <span class="group-label">{{ group.label }}</span>
-            <i class="pi pi-chevron-right"></i>
+            <i class="pi pi-chevron-right group-chevron"></i>
           </a>
-        </div>
-      } @else {
-      <div class="menu-group">
-        <div class="group-header" (click)="toggleGroup(group.label)">
-          <span class="group-label">{{ group.label }}</span>
-          <i
-            class="pi"
-            [class.pi-chevron-down]="!isGroupExpanded(group.label)"
-            [class.pi-chevron-up]="isGroupExpanded(group.label)"
-          ></i>
-        </div>
+        } @else {
+          <button
+            type="button"
+            class="group-header"
+            [class.expanded]="isGroupExpanded(group.label)"
+            (click)="toggleGroup(group.label)"
+          >
+            <span class="group-icon"><i [class]="group.icon"></i></span>
+            <span class="group-label">{{ group.label }}</span>
+            <i class="pi pi-chevron-down group-chevron"></i>
+          </button>
 
-        @if (isGroupExpanded(group.label)) {
-          <div class="group-items">
-            @for (item of group.items; track item.route) {
-              <a
-                [routerLink]="item.route"
-                routerLinkActive="active"
-                class="menu-item"
-                (click)="onNavigate()"
-              >
-                <i [class]="item.icon"></i>
-                <span>{{ item.label }}</span>
-              </a>
-            }
-          </div>
+          @if (isGroupExpanded(group.label)) {
+            <div class="group-items">
+              @for (item of group.items; track item.route) {
+                <a
+                  [routerLink]="item.route"
+                  routerLinkActive="active"
+                  class="menu-item"
+                  (click)="close()"
+                >
+                  <i [class]="item.icon"></i>
+                  <span>{{ item.label }}</span>
+                </a>
+              }
+              @for (sg of group.subgroups ?? []; track sg.label) {
+                <p class="subgroup-label">{{ sg.label }}</p>
+                @for (item of sg.items; track item.route) {
+                  <a
+                    [routerLink]="item.route"
+                    routerLinkActive="active"
+                    class="menu-item"
+                    (click)="close()"
+                  >
+                    <i [class]="item.icon"></i>
+                    <span>{{ item.label }}</span>
+                  </a>
+                }
+              }
+            </div>
+          }
         }
       </div>
-      }
     }
   </div>
 
   <div class="mobile-menu-footer">
-    <button class="logout-btn" (click)="confirmLogout()">
+    <button type="button" class="logout-btn" (click)="confirmLogout()">
       <i class="pi pi-sign-out"></i>
       <span>Cerrar sesión</span>
     </button>
   </div>
-</div>
+</aside>
 
 <p-confirmDialog />

@@ -13,6 +13,23 @@
       </button>
     }
 
+    <!-- Teléfono: atrás (o la marca) + título de la pantalla -->
+    @if (state.isMobile()) {
+      @if (puedeVolver) {
+        <button
+          type="button"
+          class="topbar-btn topbar-btn--plain"
+          (click)="volver()"
+          aria-label="Volver"
+        >
+          <i class="pi pi-arrow-left"></i>
+        </button>
+      } @else {
+        <a routerLink="/dashboard" class="mobile-brand" aria-label="Inicio">A</a>
+      }
+      <span class="mobile-title">{{ tituloMovil }}</span>
+    }
+
     <!-- Breadcrumbs -->
     <nav class="breadcrumb-nav">
       <ng-container
@@ -31,6 +48,7 @@
 
   <!-- ─── Right ─────────────────────────────────── -->
   <div class="topbar-right">
+    @if (!state.isMobile()) {
     <!-- Reloj -->
     <div class="topbar-clock">
       <span class="clock-time">{{ currentTime }}</span>
@@ -105,6 +123,7 @@
     >
       <i class="pi pi-shield"></i>
     </button>
+    }
 
     <!-- Notificaciones -->
     <button
@@ -162,6 +181,7 @@
       </div>
     </p-overlayPanel>
 
+    @if (!state.isMobile()) {
     <!-- Separador -->
     <div class="topbar-divider"></div>
 
@@ -171,6 +191,17 @@
       <span class="user-name-sm">{{ userName }}</span>
       <i class="pi pi-angle-down"></i>
     </div>
+    } @else {
+    <!-- Teléfono: el avatar abre el menú completo -->
+    <button
+      type="button"
+      class="mobile-avatar"
+      (click)="state.abrirMenuMovil()"
+      aria-label="Abrir menú"
+    >
+      {{ userName | slice: 0 : 1 }}
+    </button>
+    }
 
     <p-overlaypanel #userPanel styleClass="user-panel">
       <div class="user-menu">
@@ -216,16 +247,67 @@
       </div>
     </p-overlaypanel>
 
-    <!-- Mobile Menu Button -->
-    @if (state.isMobile()) {
-      <app-mobile-menu
-        [userName]="userName"
-        (closeMenu)="onMobileMenuClose()"
-        (logout)="onLogout()"
-      />
-    }
   </div>
 </header>
+
+<!-- Teléfono: menú completo (lo abren el avatar y "Menú" de la barra inferior) -->
+@if (state.isMobile()) {
+  <app-mobile-menu
+    [userName]="userName"
+    [empresaNombre]="empresaNombre"
+    (logout)="onLogout()"
+  >
+    <!-- Sede de trabajo -->
+    @if (sucursales.length > 1) {
+      <form [formGroup]="frmTopbar" class="mm-sede">
+        <label class="mm-sede__label" for="mm-sede-dd">
+          <i class="pi pi-map-marker"></i> Sede
+        </label>
+        <p-dropdown
+          inputId="mm-sede-dd"
+          formControlName="sucursalId"
+          [options]="sucursales"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+          appendTo="body"
+          [showClear]="false"
+        />
+      </form>
+    }
+
+    @if (turnoActivo) {
+      <div class="mm-turno"><span class="turno-dot"></span> Turno abierto</div>
+    }
+
+    <div class="mm-accesos">
+      <a class="mm-acceso" routerLink="/perfil" (click)="state.cerrarMenuMovil()">
+        <i class="pi pi-user"></i><span>Mi perfil</span>
+      </a>
+      <a class="mm-acceso" routerLink="/configuracion" (click)="state.cerrarMenuMovil()">
+        <i class="pi pi-cog"></i><span>Configuración</span>
+      </a>
+      <button type="button" class="mm-acceso" (click)="state.cerrarMenuMovil(); abrirAyuda()">
+        <i class="pi pi-question-circle"></i><span>Ayuda</span>
+      </button>
+      @if (state.puede('ventas.ventas', 'AUTORIZAR_DESCUENTO')) {
+        <a class="mm-acceso" routerLink="/autorizaciones" (click)="state.cerrarMenuMovil()">
+          <i class="pi pi-shield"></i><span>Autorizaciones</span>
+        </a>
+      }
+      @if (puedeCambiarEmpresa) {
+        <button type="button" class="mm-acceso" (click)="state.cerrarMenuMovil(); abrirCambioEmpresa()">
+          <i class="pi pi-building"></i><span>Cambiar empresa</span>
+        </button>
+      }
+      @if (adminDeFirma) {
+        <a class="mm-acceso" routerLink="/firma/clientes" (click)="state.cerrarMenuMovil()">
+          <i class="pi pi-briefcase"></i><span>Clientes de la firma</span>
+        </a>
+      }
+    </div>
+  </app-mobile-menu>
+}
 
 <app-selector-empresa
   [(visible)]="selectorEmpresaVisible"

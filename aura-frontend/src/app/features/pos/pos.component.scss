@@ -2406,12 +2406,22 @@ $mono: "JetBrains Mono", monospace;
 }
 
 @media (max-width: 768px) {
+  // El layout del teléfono deja el POS borde a borde y sin barra inferior:
+  // el componente llena todo el alto disponible.
+  :host {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
   // ── Layout: una sola columna ─────────────────────────────
   .pos-layout {
     display: flex;
     flex-direction: column;
     grid-template-columns: none;
-    height: 100%;
+    flex: 1;
+    height: auto;
     min-height: 0;
   }
 
@@ -2428,9 +2438,29 @@ $mono: "JetBrains Mono", monospace;
     padding: 0.6rem 0.75rem;
   }
 
-  // Turno / ingreso-egreso pasan a segundo plano
+  // Turno: se ve en el menú. Ingreso/egreso queda como botón de ícono.
   .catalog-turno-row {
-    display: none;
+    flex-shrink: 0;
+
+    .catalog-turno {
+      display: none;
+    }
+  }
+
+  .btn-mov-chip {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 12px;
+
+    span {
+      display: none;
+    }
+
+    i {
+      font-size: 1.1rem;
+    }
   }
 
   .search-wrap .product-search {
@@ -2567,7 +2597,8 @@ $mono: "JetBrains Mono", monospace;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.6rem;
     padding: 0.6rem 0.75rem;
-    padding-bottom: 96px; // deja ver el contenido tras la barra fija
+    // deja ver el contenido tras la barra fija "Cobrar"
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 
   .product-card {

@@ -1,39 +1,15 @@
-$indigo: #6366f1;
+$blue: #2563eb;
 $border: #e2e8f0;
 $text: #1e293b;
 $muted: #94a3b8;
 $bg: #f8fafc;
 $red: #ef4444;
 
-.mobile-menu-btn {
-  background: none;
-  border: none;
-  padding: 0.5rem;
-  cursor: pointer;
-  color: $text;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  transition: background 0.2s;
-
-  &:hover {
-    background: rgba(0, 0, 0, 0.05);
-  }
-
-  i {
-    font-size: 1.25rem;
-  }
-}
-
 .mobile-menu-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 999;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 1100;
   animation: fadeIn 0.2s ease;
 }
 
@@ -42,150 +18,212 @@ $red: #ef4444;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 300px;
-  max-width: 85vw;
+  width: 320px;
+  max-width: 88vw;
   background: #fff;
-  z-index: 1000;
+  z-index: 1101;
   transform: translateX(100%);
-  transition: transform 0.3s ease;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+  box-shadow: -8px 0 28px rgba(15, 23, 42, 0.18);
+  font-family: "Outfit", sans-serif;
+  visibility: hidden;
 
   &.open {
     transform: translateX(0);
+    visibility: visible;
   }
 }
 
+// ─── Encabezado: usuario ─────────────────────────────────────
 .mobile-menu-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem;
+  gap: 0.75rem;
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem 1rem;
   border-bottom: 1px solid $border;
-  background: $bg;
 
   .user-info {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    min-width: 0;
   }
 
   .user-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: $indigo;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: $blue;
     color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 600;
-    font-size: 1rem;
+    font-weight: 700;
+    font-size: 1.05rem;
   }
 
   .user-details {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+  }
+
+  .user-name,
+  .user-role {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .user-name {
-    font-weight: 600;
+    font-weight: 700;
     color: $text;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
   }
 
   .user-role {
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     color: $muted;
   }
 
   .close-btn {
-    background: none;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: $bg;
     border: none;
-    padding: 0.5rem;
+    border-radius: 10px;
     cursor: pointer;
-    color: $muted;
-    border-radius: 8px;
-
-    &:hover {
-      background: rgba(0, 0, 0, 0.05);
-    }
+    color: #64748b;
   }
 }
 
+// ─── Contenido ───────────────────────────────────────────────
 .mobile-menu-content {
   flex: 1;
   overflow-y: auto;
-  padding: 0.5rem 0;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.75rem 1rem;
 }
 
-.menu-group {
-  border-bottom: 1px solid $border;
-
-  &:last-child {
-    border-bottom: none;
-  }
+.menu-section-label {
+  margin: 0.9rem 0.25rem 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $muted;
 }
 
-.group-header--link {
-  color: inherit;
-  text-decoration: none;
+.menu-group + .menu-group {
+  margin-top: 2px;
 }
 
 .group-header {
+  width: 100%;
+  min-height: 48px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.875rem 1rem;
+  gap: 0.75rem;
+  padding: 0.4rem 0.5rem;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: $text;
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
   cursor: pointer;
-  background: $bg;
-  transition: background 0.2s;
 
-  &:hover {
+  &:active {
     background: #f1f5f9;
   }
 
-  .group-label {
-    font-weight: 600;
-    font-size: 0.875rem;
-    color: $text;
+  .group-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(37, 99, 235, 0.08);
+    color: $blue;
+
+    i {
+      font-size: 0.95rem;
+    }
   }
 
-  i {
-    font-size: 0.875rem;
+  .group-label {
+    flex: 1;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .group-chevron {
+    font-size: 0.8rem;
     color: $muted;
+    transition: transform 0.2s;
+  }
+
+  &.expanded .group-chevron {
+    transform: rotate(180deg);
+  }
+
+  &.active {
+    background: rgba(37, 99, 235, 0.08);
   }
 }
 
 .group-items {
-  padding: 0.25rem 0;
+  padding: 0.15rem 0 0.4rem 1.5rem;
+}
+
+.subgroup-label {
+  margin: 0.5rem 0 0.15rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: $muted;
 }
 
 .menu-item {
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 1rem 0.75rem 2rem;
-  color: $text;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  color: #334155;
   text-decoration: none;
-  transition: background 0.2s;
   cursor: pointer;
 
-  &:hover {
-    background: rgba(99, 102, 241, 0.08);
+  &:active {
+    background: #f1f5f9;
   }
 
   &.active {
-    background: rgba(99, 102, 241, 0.12);
-    color: $indigo;
-    font-weight: 500;
+    background: rgba(37, 99, 235, 0.1);
+    color: $blue;
+    font-weight: 600;
+
+    i {
+      color: $blue;
+    }
   }
 
   i {
-    font-size: 1rem;
+    font-size: 0.95rem;
     color: $muted;
     width: 20px;
+    text-align: center;
   }
 
   span {
@@ -193,10 +231,10 @@ $red: #ef4444;
   }
 }
 
+// ─── Pie: cerrar sesión ──────────────────────────────────────
 .mobile-menu-footer {
-  padding: 1rem;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
   border-top: 1px solid $border;
-  background: $bg;
 
   .logout-btn {
     display: flex;
@@ -204,27 +242,15 @@ $red: #ef4444;
     justify-content: center;
     gap: 0.5rem;
     width: 100%;
-    padding: 0.75rem 1rem;
-    background: none;
-    border: 1px solid $border;
-    border-radius: 8px;
+    min-height: 46px;
+    background: #fef2f2;
+    border: none;
+    border-radius: 12px;
     color: $red;
-    font-weight: 500;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
     cursor: pointer;
-    transition: all 0.2s;
-
-    &:hover {
-      background: rgba(239, 68, 68, 0.1);
-      border-color: $red;
-    }
-
-    i {
-      font-size: 1rem;
-    }
-
-    span {
-      font-size: 0.9rem;
-    }
   }
 }
 

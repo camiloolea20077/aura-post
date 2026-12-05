@@ -33,12 +33,14 @@ import {
   MESES,
   PeriodoContableModel,
 } from '../../../core/models/periodo-contable.model';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 
 @Component({
   selector: 'app-periodos-contables',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     CommonModule,
     FormsModule,
     ButtonModule,

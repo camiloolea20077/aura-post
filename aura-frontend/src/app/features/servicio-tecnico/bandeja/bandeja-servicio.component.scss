@@ -453,6 +453,113 @@
   }
 }
 
+// ── Teléfono: cada orden es una tarjeta ─────────────────────────────────
+//   [código · días]          [valor]
+//   [equipo ...............................]
+//   [cliente]                [estado]
+@container (max-width: 560px) {
+  :host ::ng-deep .st-tabla {
+    .p-datatable-thead {
+      display: none;
+    }
+
+    .p-datatable-table,
+    .p-datatable-tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .p-datatable-tbody > tr.fila {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'orden valor'
+        'equipo equipo'
+        'cliente estado';
+      gap: 0.6rem 0.75rem;
+      align-items: center;
+      padding: 0.9rem var(--st-pad);
+      border-bottom: 1px solid var(--st-junta);
+
+      &:active {
+        background: var(--st-tinta-suave);
+      }
+
+      > td {
+        display: block;
+        padding: 0 !important;
+        border: 0 !important;
+        min-width: 0;
+        background: transparent !important;
+      }
+
+      > td:nth-child(1) {
+        grid-area: orden;
+      }
+      > td:nth-child(2) {
+        grid-area: equipo;
+      }
+      > td:nth-child(3) {
+        grid-area: cliente;
+      }
+      > td:nth-child(4) {
+        grid-area: estado;
+        justify-self: end;
+        text-align: right;
+      }
+      > td:nth-child(5),
+      > td:nth-child(6) {
+        display: none;
+      }
+      > td:nth-child(7) {
+        grid-area: valor;
+      }
+    }
+  }
+
+  .ticket {
+    flex-wrap: wrap;
+  }
+
+  .equipo {
+    min-width: 0;
+    padding: 0.55rem 0.65rem;
+    border-radius: 10px;
+    background: var(--st-mesa);
+
+    &__icono {
+      background: var(--st-papel, #fff);
+    }
+
+    &__nombre {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .col-cliente {
+    display: block;
+
+    .cliente {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.85rem;
+    }
+  }
+
+  .mini-recorrido {
+    justify-content: flex-end;
+  }
+
+  .valor {
+    font-size: 0.95rem;
+  }
+}
+
 // ── Vacío ───────────────────────────────────────────────────────────────
 .vacio {
   display: flex;

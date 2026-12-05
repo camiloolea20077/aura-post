@@ -45,12 +45,14 @@ const FUENTES: { value: FuenteSaldoInicial; label: string; icon: string }[] = [
 ];
 
 import { CuentaAutocompleteComponent } from '../../../shared/components/cuenta-autocomplete/cuenta-autocomplete.component';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 
 @Component({
   selector: 'app-saldos-iniciales',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     CuentaAutocompleteComponent,
     PuedeDirective,
     CommonModule, FormsModule,

@@ -47,7 +47,7 @@
         <div class="grupo" *ngFor="let g of grupos">
           <h3 class="grupo__titulo">{{ g.nombre }}</h3>
           <div class="tabla-scroll">
-            <p-table [value]="g.conceptos" styleClass="p-datatable-sm" showGridlines [tableStyle]="{ 'min-width': '640px' }">
+            <p-table appTablaTarjetas [value]="g.conceptos" styleClass="p-datatable-sm" showGridlines [tableStyle]="{ 'min-width': '640px' }">
               <ng-template pTemplate="header">
                 <tr>
                   <th>Concepto</th>
@@ -101,7 +101,7 @@
           <button *appPuede="'contabilidad.parametrizacion-contable:CREAR'" pButton type="button" label="Nueva forma de pago" icon="pi pi-plus" class="btn-aura" (click)="abrirNuevaForma()"></button>
         </div>
         <div class="tabla-scroll">
-          <p-table [value]="formasPago" styleClass="p-datatable-sm" showGridlines [tableStyle]="{ 'min-width': '720px' }">
+          <p-table appTablaTarjetas [value]="formasPago" styleClass="p-datatable-sm" showGridlines [tableStyle]="{ 'min-width': '720px' }">
             <ng-template pTemplate="header">
               <tr>
                 <th>Forma de pago</th>
@@ -178,7 +178,7 @@
             [disabled]="impuestos.length > 0 && !impuestos[0].id" (click)="nuevoImpuesto()"></button>
         </div>
         <div class="tabla-scroll">
-          <p-table [value]="impuestos" styleClass="p-datatable-sm" showGridlines [tableStyle]="{ 'min-width': '1000px' }">
+          <p-table appTablaTarjetas [value]="impuestos" styleClass="p-datatable-sm" showGridlines [tableStyle]="{ 'min-width': '1000px' }">
             <ng-template pTemplate="header">
               <tr>
                 <th style="width: 20%">Impuesto</th>
@@ -269,7 +269,7 @@
           <span class="tab-label"><i class="pi pi-history"></i> Historial</span>
         </ng-template>
         <div class="tabla-scroll">
-          <p-table [value]="log" styleClass="p-datatable-sm" showGridlines [paginator]="log.length > 20" [rows]="20"
+          <p-table appTablaTarjetas [value]="log" styleClass="p-datatable-sm" showGridlines [paginator]="log.length > 20" [rows]="20"
             [tableStyle]="{ 'min-width': '640px' }">
             <ng-template pTemplate="header">
               <tr>

@@ -64,11 +64,36 @@
 }
 
 // ─── Móvil ───────────────────────────────────────────────────
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .aura-main,
   .aura-layout.sidebar-collapsed .aura-main {
     margin-left: 0;
   }
 
-  .aura-content { padding: 0.75rem; }
+  .aura-content {
+    padding: 0.75rem 0.75rem 1rem;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+
+    &::-webkit-scrollbar { width: 0; }
+  }
+}
+
+// ─── Teléfono: altura real de la pantalla y espacio para la barra inferior ──
+.aura-layout.is-mobile {
+  height: 100dvh;
+
+  .aura-content {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 1rem);
+  }
+
+  // POS y similares: borde a borde, con su propia barra de acción abajo
+  &.pantalla-completa .aura-content {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
 }
