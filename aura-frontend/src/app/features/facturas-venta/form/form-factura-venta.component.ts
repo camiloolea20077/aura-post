@@ -52,6 +52,7 @@ import { PdfAdjunto } from '../../../shared/utils/pdf-adjunto';
 import { ClienteFacturaPdf } from '../../../core/services/factura-venta-pdf.service';
 import { PuedeDirective } from '../../../shared/directives/puede.directive';
 import { aFechaLocal } from '../../../shared/utils/fecha.util';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 
 /** Línea del formulario: lo que se guarda más lo que se muestra. */
 interface LineaForm {
@@ -102,6 +103,7 @@ interface DatosTercero {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     CommonModule,
     FormsModule,
     ButtonModule,

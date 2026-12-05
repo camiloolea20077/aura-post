@@ -1,0 +1,261 @@
+// Mismo margen lateral que el card-head: la card no trae relleno propio.
+:host {
+  display: block;
+  container-type: inline-size;
+  --tl-pad: 1.5rem;
+}
+
+// En pantalla angosta el mismo margen que el card-head en móvil. (Un contenedor
+// no se consulta a sí mismo: la variable se cambia en los hijos.)
+@container (max-width: 560px) {
+  .tl-chips,
+  .tl-filtros,
+  :host ::ng-deep .tl-tabla {
+    --tl-pad: 1rem;
+  }
+}
+
+.tl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 1.25rem var(--tl-pad) 0;
+}
+
+.tl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 0.85rem;
+  color: #374151;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+
+  &__cifra {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  &[data-tono='info'] .tl-chip__cifra {
+    color: #2563eb;
+  }
+  &[data-tono='warn'] .tl-chip__cifra {
+    color: #d97706;
+  }
+  &[data-tono='danger'] .tl-chip__cifra {
+    color: #dc2626;
+  }
+
+  &:hover {
+    border-color: #93c5fd;
+  }
+
+  &.activo {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+
+  &.vacio {
+    opacity: 0.6;
+  }
+}
+
+.tl-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 1rem var(--tl-pad);
+
+  ::ng-deep .tl-filtro {
+    min-width: 200px;
+  }
+
+  @container (max-width: 560px) {
+    ::ng-deep .tl-filtro {
+      width: 100%;
+    }
+  }
+}
+
+// La tabla llega al borde de la card, pero el texto respeta el margen.
+:host ::ng-deep .tl-tabla {
+  .p-datatable-thead > tr > th,
+  .p-datatable-tbody > tr > td {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+    vertical-align: middle;
+  }
+
+  .p-datatable-thead > tr > th:first-child,
+  .p-datatable-tbody > tr > td:first-child {
+    padding-left: var(--tl-pad);
+  }
+
+  .p-datatable-thead > tr > th:last-child,
+  .p-datatable-tbody > tr > td:last-child {
+    padding-right: var(--tl-pad);
+  }
+
+  .p-paginator {
+    padding: 0.75rem var(--tl-pad);
+  }
+}
+
+.tl-fila {
+  cursor: pointer;
+}
+
+.tl-tarea {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.tl-prioridad {
+  flex: none;
+  width: 4px;
+  align-self: stretch;
+  min-height: 2rem;
+  border-radius: 2px;
+  background: #cbd5e1;
+
+  &[data-p='ALTA'] {
+    background: #dc2626;
+  }
+  &[data-p='NORMAL'] {
+    background: #2563eb;
+  }
+}
+
+.tl-titulo {
+  display: block;
+  font-weight: 600;
+  color: #111827;
+}
+
+.tl-sub,
+.tl-muted {
+  font-size: 0.75rem;
+  color: var(--aura-text-muted);
+}
+
+.tl-vence {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--aura-text-muted);
+
+  &--mal {
+    color: var(--aura-danger);
+    font-weight: 600;
+  }
+}
+
+.tl-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--aura-text-muted);
+
+  i {
+    font-size: 1.8rem;
+    color: #94a3b8;
+  }
+
+  strong {
+    color: #374151;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+}
+
+// ── Progreso: etapa actual + cuánto lleva, sobre una pista segmentada ───
+// La etiqueta manda (600, texto principal); el tiempo es metadato (muted,
+// tabular); la pista solo da la proporción. Azul Aura = avance; rojo solo
+// si la devolvieron; gris si se canceló.
+.tl-prog {
+  --prog-lleno: var(--aura-blue);
+  --prog-actual: rgba(37, 99, 235, 0.32);
+  --prog-vacio: #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 170px;
+
+  &[data-tono='revisar'] .tl-prog__etapa {
+    color: var(--aura-blue);
+  }
+  &[data-tono='alerta'] {
+    --prog-actual: var(--aura-danger);
+    .tl-prog__etapa {
+      color: #dc2626;
+    }
+  }
+  &[data-tono='cancelada'] {
+    --prog-lleno: #cbd5e1;
+    .tl-prog__etapa {
+      color: var(--aura-text-muted);
+      font-weight: 500;
+    }
+  }
+}
+
+.tl-prog__cabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 1;
+}
+
+.tl-prog__etapa {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.tl-prog__hace {
+  font-size: 0.7rem;
+  color: var(--aura-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tl-prog__pista {
+  display: flex;
+  gap: 3px;
+}
+
+.tl-prog__tramo {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--prog-vacio);
+  // Más área para el tooltip sin engordar la raya.
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
+
+  &[data-tono='hecha'] {
+    background: var(--prog-lleno);
+  }
+  &[data-tono='actual'],
+  &[data-tono='alerta'] {
+    background: var(--prog-actual);
+  }
+  &[data-tono='cancelada'] {
+    background: #94a3b8;
+  }
+}

@@ -45,12 +45,14 @@ import { CentroCostoDto } from '../../../../core/models/centro-costo.model';
 import { aFechaLocal } from '../../../../shared/utils/fecha.util';
 import { PuedeDirective } from '../../../../shared/directives/puede.directive';
 import { CuentaAutocompleteComponent } from '../../../../shared/components/cuenta-autocomplete/cuenta-autocomplete.component';
+import { TablaTarjetasDirective } from '../../../../shared/directives/tabla-tarjetas.directive';
 
 @Component({
   selector: 'app-form-comprobante-contable',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     CuentaAutocompleteComponent,
     PuedeDirective,
     CommonModule,

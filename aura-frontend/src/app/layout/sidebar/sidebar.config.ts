@@ -31,6 +31,28 @@ export const SIDEBAR_MENU: SidebarMenuGroup[] = [
     ],
   },
 
+  // ── Tareas ───────────────────────────────────────────────────────────────────
+  // "Mis tareas" la ve todo usuario (las suyas); "Tareas del equipo" exige el
+  // submódulo tareas.equipo (asignar, revisar, cancelar).
+  {
+    label: 'Tareas',
+    icon: 'pi pi-list-check',
+    items: [
+      {
+        label: 'Mis tareas',
+        icon: 'pi pi-check-square',
+        route: '/tareas/mis-tareas',
+        libre: true,
+      },
+      {
+        label: 'Tareas del equipo',
+        codigo: 'tareas.equipo',
+        icon: 'pi pi-users',
+        route: '/tareas/asignadas',
+      },
+    ],
+  },
+
   // ── Catálogo ────────────────────────────────────────────────────────────────
   {
     label: 'Catálogo',

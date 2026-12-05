@@ -67,6 +67,13 @@ export const routes: Routes = [
           ),
       },
 
+      // Tareas asignadas a usuarios (docs/PLAN_TAREAS.md del backend)
+      {
+        path: 'tareas',
+        loadChildren: () =>
+          import('./features/tareas/tareas.routes').then((m) => m.TAREAS_ROUTES),
+      },
+
       // Servicio técnico: módulo opcional, rutas propias cargadas aparte
       // (docs/PLAN_SERVICIO_TECNICO.md del backend).
       {

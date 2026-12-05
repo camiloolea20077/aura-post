@@ -34,6 +34,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { PuedeDirective } from '../../../shared/directives/puede.directive';
 import { CuentaAutocompleteComponent } from '../../../shared/components/cuenta-autocomplete/cuenta-autocomplete.component';
 import { TerceroAutocompleteComponent } from '../../../shared/components/tercero-autocomplete/tercero-autocomplete.component';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 
 /** Grupo del PUC donde va la cuenta de cada tipo de retención. */
 const GRUPO_CUENTA: Record<TipoRetencion, string> = {
@@ -46,6 +47,7 @@ const GRUPO_CUENTA: Record<TipoRetencion, string> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     PuedeDirective,
     CommonModule,
     FormsModule,

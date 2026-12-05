@@ -87,6 +87,7 @@ import {
 
 import { aFechaHoraLocal } from '../../../shared/utils/fecha.util';
 import { PuedeDirective } from '../../../shared/directives/puede.directive';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 import { CuentaAutocompleteComponent } from '../../../shared/components/cuenta-autocomplete/cuenta-autocomplete.component';
 
 @Component({
@@ -96,6 +97,7 @@ import { CuentaAutocompleteComponent } from '../../../shared/components/cuenta-a
   imports: [
     CuentaAutocompleteComponent,
     PuedeDirective,
+    TablaTarjetasDirective,
     TerceroAutocompleteComponent,
     ProductoAutocompleteComponent,
     MultiSelectModule,

@@ -47,3 +47,26 @@
 .nivel-4 td:first-child { padding-left: 1.25rem; }
 .nivel-5 td:first-child,
 .nivel-6 td:first-child { padding-left: 2rem; color: #334155; }
+
+// Teléfono: filtros con margen, uno por fila ("Cuenta desde/hasta" de a dos)
+@media (max-width: 767.98px) {
+  .filtros {
+    padding: 0.75rem 1rem 0;
+  }
+
+  .campo {
+    flex: 1 1 100%;
+
+    &--corto {
+      flex: 1 1 calc(50% - 0.3rem);
+    }
+
+    &--ancho {
+      flex: 1 1 100%;
+    }
+  }
+
+  .aviso {
+    margin: 0 1rem 0.75rem;
+  }
+}

@@ -2,6 +2,8 @@
   class="aura-layout"
   [class.sidebar-collapsed]="sidebarCollapsed"
   [class.no-sidebar]="isCajero"
+  [class.is-mobile]="state.isMobile()"
+  [class.pantalla-completa]="pantallaCompleta"
 >
   <p-toast position="top-right" />
 
@@ -43,4 +45,9 @@
       <router-outlet />
     </main>
   </div>
+
+  <!-- Teléfono: barra de navegación inferior, como en una app -->
+  @if (state.isMobile() && !pantallaCompleta) {
+    <app-bottom-nav />
+  }
 </div>

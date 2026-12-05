@@ -107,6 +107,9 @@
 
   &__buscar {
     flex: 1;
+    // .field trae margin-bottom global: en la fila flex subía el input y el
+    // botón quedaba 14px más abajo.
+    margin-bottom: 0;
   }
 
   &__nuevo {

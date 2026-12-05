@@ -34,6 +34,7 @@ import { ProductoAutocompleteComponent } from '../../../shared/components/produc
 import { TerceroAutocompleteComponent } from '../../../shared/components/tercero-autocomplete/tercero-autocomplete.component';
 import { PuedeDirective } from '../../../shared/directives/puede.directive';
 import { AlertService } from '../../../shared/pipes/alert.service';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 
 /** Línea del formulario: lo que se guarda más lo que se muestra. */
 interface LineaForm {
@@ -78,6 +79,7 @@ interface DatosTercero {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     CommonModule,
     FormsModule,
     ButtonModule,

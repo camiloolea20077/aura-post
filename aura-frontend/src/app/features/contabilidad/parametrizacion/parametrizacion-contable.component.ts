@@ -54,12 +54,14 @@ const GRUPOS: { nombre: string; test: (c: string) => boolean }[] = [
  */
 import { CuentaAutocompleteComponent } from '../../../shared/components/cuenta-autocomplete/cuenta-autocomplete.component';
 import { TerceroAutocompleteComponent } from '../../../shared/components/tercero-autocomplete/tercero-autocomplete.component';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 
 @Component({
   selector: 'app-parametrizacion-contable',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     CuentaAutocompleteComponent,
     TerceroAutocompleteComponent,
     PuedeDirective,

@@ -47,12 +47,14 @@ import { TerceroAutocompleteComponent } from '../../../shared/components/tercero
 import { RetiroActivoDto } from '../../../core/models/activo-fijo.model';
 import { PuedeDirective } from '../../../shared/directives/puede.directive';
 import { CuentaAutocompleteComponent } from '../../../shared/components/cuenta-autocomplete/cuenta-autocomplete.component';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 
 @Component({
   selector: 'app-activos-fijos',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     CuentaAutocompleteComponent,
     PuedeDirective,
     CommonModule,

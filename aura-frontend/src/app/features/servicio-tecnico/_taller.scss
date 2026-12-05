@@ -20,6 +20,11 @@
   --st-mono: 'JetBrains Mono', ui-monospace, monospace;
   --st-pad: 1.5rem; // igual al card-head de Aura
   --st-radio: 10px;
+
+  // Teléfono: el mismo margen que el card-head en móvil
+  @media (max-width: 767.98px) {
+    --st-pad: 1rem;
+  }
 }
 
 // Texto en mono para códigos, IMEI y cifras.

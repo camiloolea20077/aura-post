@@ -6,7 +6,7 @@ import {
   OnInit,
   Output,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { TooltipModule } from 'primeng/tooltip';
@@ -125,6 +125,7 @@ export class TopbarComponent implements OnInit {
     private readonly indexDBService: IndexDBService,
     private readonly notificacionService: NotificacionService,
     private readonly alertService: AlertService,
+    private readonly location: Location,
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -136,7 +137,10 @@ export class TopbarComponent implements OnInit {
     await this.cargarNotificaciones(true);
     // Cada 5 minutos: lo que vence hoy aparece sin recargar la página.
     // Cada minuto: un cajero puede estar esperando una autorización de crédito.
-    this.notifTimer = setInterval(() => this.cargarNotificaciones(false), 60 * 1000);
+    this.notifTimer = setInterval(
+      () => this.cargarNotificaciones(false),
+      60 * 1000,
+    );
   }
 
   private async cargarNotificaciones(alEntrar: boolean): Promise<void> {
@@ -146,10 +150,16 @@ export class TopbarComponent implements OnInit {
     } catch {
       this.notificaciones = [];
     }
-    this.notifCount = this.notificaciones.reduce((s, n) => s + (n.cantidad || 0), 0);
+    this.notifCount = this.notificaciones.reduce(
+      (s, n) => s + (n.cantidad || 0),
+      0,
+    );
+    this.avisarTareasNuevas();
 
     // Vencidos: se avisa al entrar, una vez por sesión, para que se den de baja ya.
-    const vencidos = this.notificaciones.find((n) => n.tipo === 'LOTES_VENCIDOS');
+    const vencidos = this.notificaciones.find(
+      (n) => n.tipo === 'LOTES_VENCIDOS',
+    );
     const clave = 'aviso-vencidos-' + new Date().toDateString();
     if (alEntrar && vencidos && !sessionStorage.getItem(clave)) {
       sessionStorage.setItem(clave, '1');
@@ -160,11 +170,42 @@ export class TopbarComponent implements OnInit {
     }
   }
 
+  /**
+   * Tarea recién asignada: además de la campana, un aviso una sola vez por
+   * tarea (se recuerda en la sesión para no repetirlo en cada consulta).
+   */
+  private avisarTareasNuevas(): void {
+    const clave = 'tareas-avisadas';
+    const avisadas = new Set<string>(
+      JSON.parse(sessionStorage.getItem(clave) ?? '[]'),
+    );
+    const nuevas = this.notificaciones.filter(
+      (n) => n.tipo === 'TAREA_NUEVA' && !avisadas.has(n.ruta + n.titulo),
+    );
+    if (!nuevas.length) return;
+    nuevas.forEach((n) => avisadas.add(n.ruta + n.titulo));
+    sessionStorage.setItem(clave, JSON.stringify([...avisadas]));
+    const n = nuevas[0];
+    this.alertService.showInfo(
+      nuevas.length === 1
+        ? n.titulo
+        : `Te asignaron ${nuevas.length} tareas nuevas`,
+      nuevas.length === 1
+        ? n.mensaje
+        : 'Míralas en la campana de notificaciones o en Mis tareas.',
+    );
+  }
+
   abrirNotificacion(n: NotificacionModel, panel: { hide: () => void }): void {
     panel.hide();
-    if (n.tipo === 'LOTES_VENCIDOS') {
+    if (n.tipo === 'TAREA_NUEVA') {
+      // La ruta trae ?tareaId=: la lista abre esa tarea directamente.
+      this.router.navigateByUrl(n.ruta);
+    } else if (n.tipo === 'LOTES_VENCIDOS') {
       // Abre vencimientos con los vencidos ya elegidos: un clic a la merma.
-      this.router.navigate([n.ruta], { state: { abrirVencimientos: true, elegirVencidos: true } });
+      this.router.navigate([n.ruta], {
+        state: { abrirVencimientos: true, elegirVencidos: true },
+      });
     } else if (n.tipo === 'LOTES_POR_VENCER') {
       this.router.navigate([n.ruta], { state: { abrirVencimientos: true } });
     } else if (n.tipo === 'PROMESAS_INCUMPLIDAS' || n.tipo === 'PROMESAS_HOY') {
@@ -173,7 +214,10 @@ export class TopbarComponent implements OnInit {
       this.router.navigate([n.ruta], { state: { tab: 'alertas' } });
     } else if (n.tipo === 'FACTURAS_POR_VENCER') {
       this.router.navigate([n.ruta], { state: { tab: 'agenda' } });
-    } else if (n.tipo === 'ACUERDOS_INCUMPLIDOS' || n.tipo === 'CUOTAS_POR_VENCER') {
+    } else if (
+      n.tipo === 'ACUERDOS_INCUMPLIDOS' ||
+      n.tipo === 'CUOTAS_POR_VENCER'
+    ) {
       this.router.navigate([n.ruta], { state: { tab: 'acuerdos' } });
     } else if (n.tipo === 'SOLICITUDES_CREDITO') {
       this.router.navigate([n.ruta], { state: { tab: 'autorizaciones' } });
@@ -205,10 +249,13 @@ export class TopbarComponent implements OnInit {
       this.empresaNombre = auth.empresaNombre ?? '';
       this.firmaNombre = auth.firmaNombre ?? null;
       this.puedeCambiarEmpresa = !!auth.puedeCambiarEmpresa;
-      const esAdmin = ['ADMIN', 'SUPER_ADMIN'].includes((auth.rol || '').toUpperCase());
+      const esAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(
+        (auth.rol || '').toUpperCase(),
+      );
       this.adminDeFirma = !!auth.esFirmaContable && esAdmin;
       // Sesión abierta antes de existir el dato: se pregunta una vez y se guarda.
-      if (auth.esFirmaContable == null && esAdmin && !auth.firmaNombre) void this.refrescarEsFirma();
+      if (auth.esFirmaContable == null && esAdmin && !auth.firmaNombre)
+        void this.refrescarEsFirma();
 
       // Cargar sucursales desde el array
       this.sucursales = auth.sucursales.map((s: any) => ({
@@ -272,7 +319,11 @@ export class TopbarComponent implements OnInit {
       const esFirma = !!res?.data?.esFirmaContable;
       this.adminDeFirma = esFirma;
       const auth = await this.indexDBService.loadDataAuthDB();
-      if (auth) await this.indexDBService.saveAuthData({ ...auth, esFirmaContable: esFirma });
+      if (auth)
+        await this.indexDBService.saveAuthData({
+          ...auth,
+          esFirmaContable: esFirma,
+        });
     } catch {
       /* sin el dato no se muestra la opción */
     }
@@ -285,7 +336,10 @@ export class TopbarComponent implements OnInit {
       this.empresasDisponibles = res?.data ?? [];
       this.selectorEmpresaVisible = true;
     } catch (err: any) {
-      this.alertService.showError('No se pudo cargar sus empresas', err?.error?.message ?? 'Intente de nuevo.');
+      this.alertService.showError(
+        'No se pudo cargar sus empresas',
+        err?.error?.message ?? 'Intente de nuevo.',
+      );
     }
   }
 
@@ -297,14 +351,22 @@ export class TopbarComponent implements OnInit {
   async cambiarEmpresa(empresa: EmpresaOpcion): Promise<void> {
     this.cambiandoEmpresaId = empresa.id;
     try {
-      const res = await lastValueFrom(this.authService.seleccionarEmpresa(empresa.id));
+      const res = await lastValueFrom(
+        this.authService.seleccionarEmpresa(empresa.id),
+      );
       if (res?.data?.token) {
-        await this.indexDBService.saveAuthData({ ...res.data, sucursalActualId: null });
+        await this.indexDBService.saveAuthData({
+          ...res.data,
+          sucursalActualId: null,
+        });
         sessionStorage.clear();
         window.location.href = '/';
       }
     } catch (err: any) {
-      this.alertService.showError('No se pudo cambiar de empresa', err?.error?.message ?? 'Intente de nuevo.');
+      this.alertService.showError(
+        'No se pudo cambiar de empresa',
+        err?.error?.message ?? 'Intente de nuevo.',
+      );
       this.cambiandoEmpresaId = null;
     }
   }
@@ -315,7 +377,10 @@ export class TopbarComponent implements OnInit {
       .menuGroups()
       .map((g) => ({
         label: g.label,
-        items: [...g.items, ...(g.subgroups ?? []).flatMap((sg) => sg.items)].map((i) => ({
+        items: [
+          ...g.items,
+          ...(g.subgroups ?? []).flatMap((sg) => sg.items),
+        ].map((i) => ({
           label: i.label,
           icon: i.icon,
           route: i.route,
@@ -324,16 +389,61 @@ export class TopbarComponent implements OnInit {
       .filter((g) => g.items.length > 0);
   }
 
-  onMobileMenuClose(): void {
-    // Callback when mobile menu is closed
+  // ── Teléfono: título de la pantalla y botón atrás ──
+  private rutaActual = '/';
+
+  /** El ítem del menú cuya ruta es el prefijo más largo de la URL actual. */
+  private get itemActual(): { label: string; route: string } | null {
+    let mejor: { label: string; route: string } | null = null;
+    for (const g of this.state.menuGroups()) {
+      const items = [
+        ...g.items,
+        ...(g.subgroups ?? []).flatMap((sg) => sg.items),
+      ];
+      for (const i of items) {
+        if (!i.route) continue;
+        const coincide =
+          this.rutaActual === i.route ||
+          this.rutaActual.startsWith(i.route + '/');
+        if (coincide && (!mejor || i.route.length > mejor.route.length)) {
+          mejor = { label: i.label, route: i.route };
+        }
+      }
+    }
+    return mejor;
+  }
+
+  get tituloMovil(): string {
+    return (
+      this.itemActual?.label ??
+      this.breadcrumbs.filter((b) => !/^\d+$/.test(b.label)).at(-1)?.label ??
+      'AURA'
+    );
+  }
+
+  /** Atrás solo dentro de una pantalla del menú (detalle, nueva…), no en la pantalla misma. */
+  get puedeVolver(): boolean {
+    const item = this.itemActual;
+    if (item) return this.rutaActual !== item.route;
+    return this.rutaActual.split('/').filter(Boolean).length > 1;
+  }
+
+  volver(): void {
+    if (window.history.length > 1) this.location.back();
+    else void this.router.navigate([this.itemActual?.route ?? '/dashboard']);
   }
 
   private watchRoute(): void {
+    this.rutaActual = this.router.url.split(/[?#]/)[0];
     this.buildBreadcrumbs(this.router.url);
 
     this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd))
-      .subscribe((e: any) => this.buildBreadcrumbs(e.url));
+      .subscribe((e: any) => {
+        this.rutaActual = String(e.urlAfterRedirects ?? e.url).split(/[?#]/)[0];
+        this.buildBreadcrumbs(e.url);
+        this.state.cerrarMenuMovil();
+      });
   }
 
   private buildBreadcrumbs(url: string): void {
@@ -375,7 +485,9 @@ export class TopbarComponent implements OnInit {
   abrirAyuda(): void {
     const actual = this.router.url;
     if (actual.startsWith('/ayuda')) return;
-    void this.router.navigate(['/ayuda'], { queryParams: { desde: actual.split(/[?#]/)[0] } });
+    void this.router.navigate(['/ayuda'], {
+      queryParams: { desde: actual.split(/[?#]/)[0] },
+    });
   }
 
   toggleDarkMode(): void {

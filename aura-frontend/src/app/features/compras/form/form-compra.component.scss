@@ -1143,3 +1143,47 @@
     font-size: 0.7rem;
   }
 }
+
+// ════════════════════════════════════════════════════════════════
+// TELÉFONO: etiqueta encima del campo, tarjetas de origen en una
+// columna, retenciones y totales uno debajo del otro. Las líneas de
+// productos se ven como tarjetas (appTablaTarjetas).
+// ════════════════════════════════════════════════════════════════
+@media (max-width: 767.98px) {
+  .campo-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    padding: 0.4rem 0;
+  }
+
+  .origen-opciones {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totales-panel {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.85rem;
+  }
+
+  .ret-inline .ret-item {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .totales-right {
+    min-width: 0;
+    width: 100%;
+    padding-top: 0.6rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .tot-final .tot-val {
+    font-size: 1.15rem;
+  }
+
+  // Cantidad + presentación en la tarjeta: a lo ancho
+  .cant-pres {
+    width: 100%;
+  }
+}

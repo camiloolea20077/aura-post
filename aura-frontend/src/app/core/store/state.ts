@@ -50,6 +50,18 @@ export class StateStore {
   readonly usuarioId = computed(() => this._state().usuarioId);
   readonly permisos = computed(() => this._state().permisos);
 
+  /** Teléfono: el menú completo (panel lateral) lo abren el topbar y la barra inferior. */
+  private readonly _menuMovilAbierto = signal(false);
+  readonly menuMovilAbierto = this._menuMovilAbierto.asReadonly();
+
+  abrirMenuMovil(): void {
+    this._menuMovilAbierto.set(true);
+  }
+
+  cerrarMenuMovil(): void {
+    this._menuMovilAbierto.set(false);
+  }
+
   setWindowWidth(width: number) {
     this._state.update((state) => ({
       ...state,

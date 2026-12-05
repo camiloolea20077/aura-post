@@ -109,6 +109,34 @@
   }
 }
 
+// ── Teléfono: el topbar ya tiene "atrás"; herramientas a todo el ancho ──
+@media (max-width: 767.98px) {
+  .btn-volver {
+    display: none !important;
+  }
+
+  .herramientas {
+    justify-content: space-between;
+    padding: 0.25rem;
+    border-radius: 12px;
+    background: var(--st-mesa);
+
+    button {
+      flex: 1;
+      justify-content: center;
+      height: 42px;
+
+      i {
+        font-size: 1rem;
+      }
+    }
+  }
+
+  .recorrido__meta {
+    gap: 1.5rem;
+  }
+}
+
 // ── Recorrido ───────────────────────────────────────────────────────────
 .recorrido {
   display: grid;

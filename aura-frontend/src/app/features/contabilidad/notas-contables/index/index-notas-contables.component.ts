@@ -34,11 +34,13 @@ import {
 import { NotaContableService } from '../services/nota-contable.service';
 
 import { PuedeDirective } from '../../../../shared/directives/puede.directive';
+import { TablaTarjetasDirective } from '../../../../shared/directives/tabla-tarjetas.directive';
 @Component({
   selector: 'app-index-notas-contables',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     PuedeDirective,
     CommonModule,
     FormsModule,

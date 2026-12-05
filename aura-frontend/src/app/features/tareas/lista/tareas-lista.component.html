@@ -1,0 +1,172 @@
+<div class="page">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head__title">
+        <span class="header-icon"><i [class]="esGestion ? 'pi pi-list-check' : 'pi pi-check-square'"></i></span>
+        <div>
+          <h1 class="title">{{ esGestion ? 'Tareas del equipo' : 'Mis tareas' }}</h1>
+          <p class="subtitle">
+            {{ esGestion ? 'Asigna trabajo a tu equipo y revisa lo que entregan' : 'Lo que te asignaron: empiézalo, termínalo y comenta' }}
+          </p>
+        </div>
+      </div>
+      <div class="card-head__actions">
+        <div class="card-head__btns" *ngIf="esGestion">
+          <button
+            *appPuede="'tareas.equipo:CREAR'"
+            pButton
+            type="button"
+            label="Nueva tarea"
+            icon="pi pi-plus"
+            class="btn-aura"
+            (click)="nueva()"
+          ></button>
+        </div>
+        <div class="card-head__search">
+          <span class="search-wrap">
+            <i class="pi pi-search"></i>
+            <input
+              pInputText
+              class="search-input"
+              [(ngModel)]="search"
+              (ngModelChange)="onBuscar()"
+              placeholder="Buscar tarea…"
+            />
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conteos: cada uno filtra la lista -->
+    <div class="tl-chips" *ngIf="chips.length">
+      <button
+        type="button"
+        *ngFor="let c of chips"
+        class="tl-chip"
+        [attr.data-tono]="c.tono"
+        [class.activo]="filtro.estado === c.clave"
+        [class.vacio]="!c.valor"
+        (click)="usarChip(c)"
+      >
+        <span class="tl-chip__cifra">{{ c.valor }}</span>
+        <span>{{ c.label }}</span>
+      </button>
+    </div>
+
+    <div class="tl-filtros">
+      <p-dropdown
+        *ngIf="esGestion"
+        [options]="vistaOpts"
+        [(ngModel)]="vista"
+        optionValue="value"
+        optionLabel="label"
+        (onChange)="recargar()"
+        styleClass="tl-filtro"
+      />
+      <p-dropdown
+        [options]="estadoOpts"
+        [(ngModel)]="filtro.estado"
+        optionValue="value"
+        optionLabel="label"
+        (onChange)="recargar()"
+        placeholder="Estado"
+        styleClass="tl-filtro"
+      />
+    </div>
+
+    <p-table
+      [value]="tareas"
+      [lazy]="true"
+      [loading]="loading"
+      [paginator]="true"
+      [rows]="rows"
+      [first]="primera"
+      [totalRecords]="total"
+      [rowsPerPageOptions]="[15, 30, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first}-{last} de {totalRecords} tareas"
+      (onLazyLoad)="onLazy($event)"
+      [tableStyle]="{ 'min-width': '640px' }"
+      styleClass="tl-tabla"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Tarea</th>
+          <th style="width: 190px">{{ esGestion ? 'Asignada a' : 'Asignada por' }}</th>
+          <th *ngIf="esGestion" style="width: 190px">Progreso</th>
+          <th style="width: 160px">Fecha límite</th>
+          <th style="width: 130px" class="text-center">Estado</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-t>
+        <tr class="tl-fila" (click)="abrir(t)">
+          <td>
+            <div class="tl-tarea">
+              <span class="tl-prioridad" [attr.data-p]="t.prioridad" [pTooltip]="'Prioridad ' + prioridadDe(t.prioridad).label.toLowerCase()"></span>
+              <div>
+                <span class="tl-titulo">{{ t.titulo }}</span>
+                <small class="tl-sub">
+                  #{{ t.id }} · {{ t.createdAt | date: 'dd/MM/yyyy' }}
+                  <ng-container *ngIf="t.requiereRevision"> · con revisión</ng-container>
+                </small>
+              </div>
+            </div>
+          </td>
+          <td>{{ esGestion ? t.asignadoNombre : t.asignadoPorNombre }}</td>
+          <td *ngIf="esGestion">
+            <div class="tl-prog" *ngIf="progreso[t.id] as p" [attr.data-tono]="p.tono">
+              <div class="tl-prog__cabeza">
+                <span class="tl-prog__etapa">{{ p.etiqueta }}</span>
+                <span class="tl-prog__hace" *ngIf="p.hace">{{ p.hace }}</span>
+              </div>
+              <div class="tl-prog__pista">
+                <span
+                  *ngFor="let e of p.etapas"
+                  class="tl-prog__tramo"
+                  [attr.data-tono]="e.tono"
+                  [pTooltip]="tooltipEtapa(e)"
+                  tooltipPosition="top"
+                ></span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <ng-container *ngIf="t.fechaLimite; else sinFecha">
+              {{ t.fechaLimite | date: 'dd/MM/yyyy' }}
+              <small class="tl-vence" [class.tl-vence--mal]="t.vencida" *ngIf="vencimiento(t) as v">{{ v }}</small>
+            </ng-container>
+            <ng-template #sinFecha><span class="tl-muted">Sin fecha</span></ng-template>
+          </td>
+          <td class="text-center">
+            <p-tag [value]="estadoDe(t.estado).label" [severity]="estadoDe(t.estado).severidad" [rounded]="true" />
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td [attr.colspan]="esGestion ? 5 : 4">
+            <div class="tl-vacio">
+              <i class="pi pi-inbox"></i>
+              <strong>{{ search || filtro.estado !== estadoInicial ? 'No hay tareas con estos filtros' : esGestion ? 'No hay tareas asignadas' : 'No tienes tareas pendientes' }}</strong>
+              <p *ngIf="!search && filtro.estado === estadoInicial">
+                {{ esGestion ? 'Asigna la primera: actualizar stock, una conciliación, un conteo…' : 'Cuando te asignen una tarea aparecerá aquí y en la campana.' }}
+              </p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<app-tarea-detalle-dialog
+  [(visible)]="detalleVisible"
+  [tareaId]="detalleId"
+  [modo]="modo"
+  (cambio)="onCambio()"
+  (editar)="onEditar($event)"
+/>
+
+<app-tarea-form-dialog *ngIf="esGestion" [(visible)]="formVisible" [tarea]="editando" (guardada)="onCambio()" />

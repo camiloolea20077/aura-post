@@ -29,11 +29,13 @@ import {
 } from '../../../core/models/contabilidad.model';
 
 import { aFechaLocal } from '../../../shared/utils/fecha.util';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 @Component({
   selector: 'app-revision-asientos',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     CommonModule,
     FormsModule,
     ButtonModule,

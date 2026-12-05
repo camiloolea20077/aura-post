@@ -36,6 +36,7 @@ import {
 } from '../../../core/models/conciliacion.model';
 
 import { PuedeDirective } from '../../../shared/directives/puede.directive';
+import { TablaTarjetasDirective } from '../../../shared/directives/tabla-tarjetas.directive';
 /**
  * E9 · Conciliación bancaria: extracto importado (CSV) a la izquierda, libro
  * de la cuenta contable del banco a la derecha; matching sugerido por valor
@@ -47,6 +48,7 @@ import { PuedeDirective } from '../../../shared/directives/puede.directive';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TablaTarjetasDirective,
     PuedeDirective,
     CommonModule,
     FormsModule,

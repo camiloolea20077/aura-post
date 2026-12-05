@@ -216,7 +216,7 @@
                 ></button>
               </div>
 
-              <p-table
+              <p-table appTablaTarjetas
                 [value]="lineas.controls"
                 styleClass="p-datatable-sm"
                 showGridlines
@@ -365,7 +365,7 @@
                 </div>
               </div>
 
-              <p-table
+              <p-table appTablaTarjetas
                 [value]="carteraItems"
                 [lazy]="true"
                 (onLazyLoad)="cargarCartera($event)"

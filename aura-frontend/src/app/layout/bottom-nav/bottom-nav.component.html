@@ -1,0 +1,25 @@
+<nav class="bottom-nav" aria-label="Navegación principal">
+  @for (a of accesos(); track a.codigo) {
+    <a
+      class="bn-item"
+      [routerLink]="a.route"
+      routerLinkActive="active"
+      #rla="routerLinkActive"
+      [attr.aria-current]="rla.isActive ? 'page' : null"
+    >
+      <span class="bn-icon"><i [class]="a.icon"></i></span>
+      <span class="bn-label">{{ a.label }}</span>
+    </a>
+  }
+
+  <button
+    type="button"
+    class="bn-item"
+    [class.active]="state.menuMovilAbierto()"
+    (click)="abrirMenu()"
+    aria-label="Abrir menú"
+  >
+    <span class="bn-icon"><i class="pi pi-th-large"></i></span>
+    <span class="bn-label">Menú</span>
+  </button>
+</nav>

@@ -1,70 +1,58 @@
 import {
   Component,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   EventEmitter,
   Input,
   Output,
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { TooltipModule } from 'primeng/tooltip';
 import { StateStore } from '../../core/store/state';
 
+/**
+ * Menú completo en el teléfono: panel que entra por la derecha. Lo abren el
+ * avatar del topbar y "Menú" de la barra inferior (StateStore.menuMovilAbierto).
+ * El topbar proyecta adentro la sede y los accesos del usuario.
+ */
 @Component({
   selector: 'app-mobile-menu',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterModule, ConfirmDialogModule, TooltipModule],
+  imports: [CommonModule, RouterModule, ConfirmDialogModule],
   providers: [ConfirmationService],
   templateUrl: './mobile-menu.component.html',
   styleUrls: ['./mobile-menu.component.scss'],
 })
 export class MobileMenuComponent {
   @Input() userName = '';
-  @Output() closeMenu = new EventEmitter<void>();
-  @Output() toggleSidebar = new EventEmitter<void>();
+  @Input() empresaNombre = '';
   @Output() logout = new EventEmitter<void>();
 
   public readonly stateStore = inject(StateStore);
+  private readonly confirmationService = inject(ConfirmationService);
 
-  public open = false;
   public expandedGroups = new Set<string>();
 
-  constructor(
-    private readonly cdr: ChangeDetectorRef,
-    private readonly confirmationService: ConfirmationService,
-  ) {}
-
-  toggle(): void {
-    this.open = !this.open;
-    this.cdr.markForCheck();
+  get open(): boolean {
+    return this.stateStore.menuMovilAbierto();
   }
 
   close(): void {
-    this.open = false;
-    this.closeMenu.emit();
-    this.cdr.markForCheck();
+    this.stateStore.cerrarMenuMovil();
   }
 
   toggleGroup(label: string): void {
-    if (this.expandedGroups.has(label)) {
-      this.expandedGroups.delete(label);
-    } else {
-      this.expandedGroups.add(label);
-    }
-    this.cdr.markForCheck();
+    const next = new Set(this.expandedGroups);
+    if (next.has(label)) next.delete(label);
+    else next.add(label);
+    this.expandedGroups = next;
   }
 
   isGroupExpanded(label: string): boolean {
     return this.expandedGroups.has(label);
-  }
-
-  onNavigate(): void {
-    this.close();
   }
 
   confirmLogout(): void {

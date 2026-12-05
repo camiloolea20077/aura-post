@@ -33,6 +33,7 @@ import { ProductoComposicionService } from '../../../../core/services/producto-c
 import { ProductoService } from '../../../../core/services/producto.service';
 import { ProductoPresentacionService } from '../../../../core/services/producto-presentacion.service';
 import { AlertService } from '../../../../shared/pipes/alert.service';
+import { TablaTarjetasDirective } from '../../../../shared/directives/tabla-tarjetas.directive';
 
 /**
  * Opción de medida para una línea: o la unidad base del componente, o una de
@@ -73,6 +74,7 @@ interface FilaReceta {
   selector: 'app-form-receta',
   standalone: true,
   imports: [
+    TablaTarjetasDirective,
     CommonModule,
     FormsModule,
     DialogModule,

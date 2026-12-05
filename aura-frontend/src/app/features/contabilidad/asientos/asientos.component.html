@@ -72,7 +72,7 @@
       </div>
 
       <div class="table-card mt-5">
-        <p-table
+        <p-table appTablaTarjetas
           [value]="loading ? [1, 2, 3, 4, 5] : asientos"
           [loading]="loading"
           styleClass="p-datatable-sm"
@@ -423,7 +423,7 @@
       </div>
 
       <div class="table-card mt-5">
-        <p-table
+        <p-table appTablaTarjetas
           [value]="loadingMayor ? [1, 2, 3, 4, 5] : libroMayorLineas"
           [loading]="loadingMayor"
           styleClass="p-datatable-sm"
@@ -594,7 +594,7 @@
           <i class="pi pi-history"></i> Movimientos del período
         </div>
         <div class="table-card">
-          <p-table
+          <p-table appTablaTarjetas
             [value]="flujoCaja.movimientos"
             styleClass="p-datatable-sm"
             responsiveLayout="scroll"

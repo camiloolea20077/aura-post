@@ -26,6 +26,8 @@ export interface SidebarMenuItem {
   tipos?: string[];
   /** Solo para el administrador de una firma contable (lo dice el back en sus permisos). */
   soloFirma?: boolean;
+  /** Pantalla personal que todo usuario ve sin permiso de perfil (p. ej. Mis tareas). */
+  libre?: boolean;
 }
 
 export interface SidebarSubgroup {

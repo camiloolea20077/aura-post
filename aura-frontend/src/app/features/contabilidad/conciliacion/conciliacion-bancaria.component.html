@@ -41,7 +41,7 @@
         />
       </div>
 
-      <p-table
+      <p-table appTablaTarjetas
         [value]="extractos"
         [loading]="loading"
         styleClass="p-datatable-sm"
@@ -207,7 +207,7 @@
       <!-- Columna extracto -->
       <div class="col-card">
         <h3><i class="pi pi-file"></i> Extracto del banco</h3>
-        <p-table
+        <p-table appTablaTarjetas
           [value]="lineas"
           [loading]="loadingDetalle"
           styleClass="p-datatable-sm"
@@ -291,7 +291,7 @@
       <!-- Columna libro -->
       <div class="col-card">
         <h3><i class="pi pi-book"></i> Libro (cuenta contable del banco)</h3>
-        <p-table
+        <p-table appTablaTarjetas
           [value]="movimientos"
           [loading]="loadingDetalle"
           styleClass="p-datatable-sm"
@@ -483,7 +483,7 @@
     }}</strong>
   </div>
 
-  <p-table [value]="candidatosLinea" styleClass="p-datatable-sm" showGridlines>
+  <p-table appTablaTarjetas [value]="candidatosLinea" styleClass="p-datatable-sm" showGridlines>
     <ng-template pTemplate="header">
       <tr>
         <th style="width: 100px">Fecha</th>
