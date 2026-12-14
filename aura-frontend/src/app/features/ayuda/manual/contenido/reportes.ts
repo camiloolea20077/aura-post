@@ -56,14 +56,24 @@ export const REPORTES: ManualModulo[] = [
   {
     id: 'reporte-inventario',
     grupo: 'Reportes',
-    titulo: 'Reporte de inventario',
+    titulo: 'Informe de stock',
     icono: 'pi pi-box',
     rutas: ['/reportes/inventario'],
-    resumen: 'Estado actual de productos y existencias con costo, precio, IVA y distribución por categoría.',
+    resumen:
+      'Existencias de cada producto con su costo (sin y con IVA), su precio y qué proveedor lo vende más barato y más caro.',
     secciones: [
       {
         titulo: 'Usarlo',
-        texto: ['Busque por producto o SKU. Descargue en Excel o PDF.'],
+        texto: [
+          'Busque por producto, SKU, categoría o proveedor, y filtre por existencias. Excel y PDF traen siempre todos los productos.',
+        ],
+      },
+      {
+        titulo: 'Proveedor más barato y más caro',
+        texto: [
+          'Se compara el último precio de compra de cada proveedor, sin IVA y ya con su descuento. No cuentan las compras anuladas, las notas crédito ni lo que llegó sin valor (bonificaciones).',
+          'El más caro queda vacío si el producto tiene un solo proveedor o si todos cobran igual. Un producto sin compras no muestra proveedores.',
+        ],
       },
     ],
     errores: [],

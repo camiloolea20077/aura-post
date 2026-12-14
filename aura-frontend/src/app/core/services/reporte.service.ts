@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ResponseModel } from '../../shared/utils/responde.models';
+import { ReporteInventarioLineaModel } from '../models/reporte-inventario.model';
 
 @Injectable({ providedIn: 'root' })
 export class ReporteService {
@@ -56,6 +58,13 @@ export class ReporteService {
   }
 
   // ── Inventario ────────────────────────────────────────────
+  /** Informe de stock en pantalla: las mismas filas del Excel y el PDF. */
+  inventario(): Observable<ResponseModel<ReporteInventarioLineaModel[]>> {
+    return this.http.get<ResponseModel<ReporteInventarioLineaModel[]>>(
+      `${this.api}/inventario`,
+    );
+  }
+
   inventarioExcel(): Observable<Blob> {
     return this.http.get(`${this.api}/inventario/excel`, {
       responseType: 'blob',

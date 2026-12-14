@@ -10,6 +10,7 @@ import {
   InventarioPageableDto,
   HistorialProductoResponse,
   SugeridoCompraModel,
+  ReporteStockMinimoLineaModel,
 } from '../models/inventario.model';
 import { environment } from '../../../environments/environment';
 import { ResponseTableModel } from '../../shared/utils/response-table.model';
@@ -43,6 +44,20 @@ export class InventarioService {
     if (bodegaId != null) params = params.set('bodegaId', String(bodegaId));
     return this.http.get<ResponseModel<SugeridoCompraModel[]>>(
       `${this.apiUrl}/sugerido-compra`,
+      { params },
+    );
+  }
+
+  /** Existencias por bodega frente a su mínimo, para el reporte. */
+  reporteMinimos(
+    sucursalId?: number | null,
+    bodegaId?: number | null,
+  ): Observable<ResponseModel<ReporteStockMinimoLineaModel[]>> {
+    let params = new HttpParams();
+    if (sucursalId != null) params = params.set('sucursalId', String(sucursalId));
+    if (bodegaId != null) params = params.set('bodegaId', String(bodegaId));
+    return this.http.get<ResponseModel<ReporteStockMinimoLineaModel[]>>(
+      `${this.apiUrl}/reporte-minimos`,
       { params },
     );
   }

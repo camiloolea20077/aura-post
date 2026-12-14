@@ -1,0 +1,75 @@
+<p-dialog
+  header="Reporte de stock mínimo"
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '480px', maxWidth: '96vw' }"
+  (onHide)="cerrar()"
+>
+  <div class="cuerpo">
+    <p class="lugar"><i class="pi pi-building"></i> {{ lugar }}</p>
+
+    <div class="campo">
+      <label for="rm-alcance">Qué productos incluir</label>
+      <p-dropdown
+        inputId="rm-alcance"
+        [options]="alcances"
+        [(ngModel)]="alcance"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        [disabled]="loading"
+        (onChange)="filtrar()"
+      />
+    </div>
+
+    <p class="texto" *ngIf="loading"><i class="pi pi-spin pi-spinner"></i> Revisando existencias…</p>
+
+    <p class="texto texto--error" *ngIf="error">
+      No se pudieron cargar las existencias.
+      <button pButton type="button" label="Reintentar" class="p-button-text p-button-sm" (click)="cargar()"></button>
+    </p>
+
+    <ng-container *ngIf="!loading && !error">
+      <p class="aviso" *ngIf="lineas.length && !hayMinimos">
+        Aún no hay productos con stock mínimo aquí. Póngalo con el lápiz de cada producto y este reporte le dirá qué
+        falta reponer.
+      </p>
+
+      <dl class="resumen">
+        <div>
+          <dt>Productos en el reporte</dt>
+          <dd>{{ elegidas.length | number }}</dd>
+        </div>
+        <div *ngIf="hayMinimos">
+          <dt>Reponer hasta el mínimo, con IVA</dt>
+          <dd>{{ costoReponer | currency: "COP" : "symbol-narrow" : "1.0-0" }}</dd>
+        </div>
+      </dl>
+    </ng-container>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="PDF"
+      icon="pi pi-file-pdf"
+      class="p-button-outlined"
+      [loading]="exportando === 'pdf'"
+      [disabled]="loading || !elegidas.length || exportando !== null"
+      (click)="exportar('pdf')"
+    ></button>
+    <button
+      pButton
+      type="button"
+      label="Excel"
+      icon="pi pi-file-excel"
+      class="btn-aura"
+      [loading]="exportando === 'excel'"
+      [disabled]="loading || !elegidas.length || exportando !== null"
+      (click)="exportar('excel')"
+    ></button>
+  </ng-template>
+</p-dialog>

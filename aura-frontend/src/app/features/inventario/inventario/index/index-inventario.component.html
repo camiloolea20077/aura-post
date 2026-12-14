@@ -19,6 +19,15 @@
             pTooltip="Ver productos con stock bajo el mínimo"
             (click)="verStockBajo()"
           ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-file-export"
+            label="Reporte"
+            class="p-button-outlined"
+            pTooltip="Existencias y stock mínimo en Excel o PDF"
+            (click)="mostrarReporte = true"
+          ></button>
           <button *appPuede="'inventario.stock:CREAR'"
             pButton
             type="button"
@@ -327,6 +336,13 @@
 ></app-historial-producto>
 <p-toast />
 <p-confirmDialog />
+
+<app-reporte-stock-minimo
+  [(visible)]="mostrarReporte"
+  [sedeId]="sedeId"
+  [bodegaId]="bodegaId"
+  [lugar]="lugar"
+/>
 
 <app-importar-excel
   [(visible)]="mostrarImportar"

@@ -1,0 +1,201 @@
+// Header (.card-head) y card (.card) son estándar global en styles.scss.
+
+:host {
+  display: block;
+}
+
+// La .card no trae relleno: el cuerpo lleva el mismo margen lateral que el .card-head.
+.card-body {
+  container-type: inline-size;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2fr);
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+}
+
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  ::ng-deep .p-dropdown,
+  ::ng-deep .p-select,
+  ::ng-deep .p-datepicker {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+// Franja de totales: una sola pieza con divisores, no tarjetas sueltas.
+.totales {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0 0 1.25rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.dato {
+  padding: 0.75rem 1rem;
+  border-right: 1px solid #e2e8f0;
+  min-width: 0;
+
+  &:last-child {
+    border-right: none;
+  }
+
+  dt {
+    font-size: 0.74rem;
+    color: #64748b;
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  &--total {
+    background: #eff6ff;
+
+    dd {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #2563eb;
+    }
+  }
+}
+
+.principal {
+  display: block;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.secundario {
+  display: block;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &--fuerte {
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  &--resta {
+    color: #b91c1c;
+  }
+}
+
+.precio {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &--barato {
+    color: #15803d;
+  }
+
+  &--caro {
+    color: #b91c1c;
+  }
+}
+
+.nota {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  color: #64748b;
+
+  i {
+    font-size: 2rem;
+    color: #94a3b8;
+  }
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-center {
+  text-align: center;
+}
+
+@container (max-width: 900px) {
+  .filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filtro--ancho {
+    grid-column: 1 / -1;
+  }
+
+  .totales {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dato:nth-child(3n) {
+    border-right: none;
+  }
+
+  .dato:nth-child(-n + 3) {
+    border-bottom: 1px solid #e2e8f0;
+  }
+}
+
+@container (max-width: 520px) {
+  .totales {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dato {
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+
+    &:nth-child(2n) {
+      border-right: none;
+    }
+
+    &:nth-child(3n):not(:nth-child(2n)) {
+      border-right: 1px solid #e2e8f0;
+    }
+
+    &:nth-last-child(-n + 2) {
+      border-bottom: none;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .card-body {
+    padding: 1rem;
+  }
+}

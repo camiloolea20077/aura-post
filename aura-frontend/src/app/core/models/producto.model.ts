@@ -22,6 +22,8 @@ export interface ProductoModel {
   mesesGarantia?: number | null;
   permitirStockNegativo: boolean;
   costo: number;
+  /** Costo con el IVA del producto (`costo` va sin IVA). */
+  costoConIva?: number | null;
   precio: number;
   precio2: number | null;
   precio3: number | null;
@@ -60,6 +62,8 @@ export interface ProductoTableModel {
   clasificacion?: ClasificacionItem;
   precio: number;
   costo: number;
+  /** Costo con el IVA del producto (`costo` va sin IVA). */
+  costoConIva?: number | null;
   activo: boolean;
   ivaPorcentaje: number;
   ivaIncluido?: boolean;
@@ -424,6 +428,8 @@ export interface CompraProductoHistorialModel {
   descuentoPct: number | null;
   /** Costo unitario neto de descuento, sin fletes ni IVA. */
   costoNeto: number;
+  /** Costo neto más el IVA que cobró esa compra. */
+  costoNetoConIva?: number | null;
   subtotalLinea: number;
   presentacionNombre: string | null;
   cantidadPresentacion: number | null;
@@ -436,6 +442,9 @@ export interface HistorialCostoProductoModel {
   productoSku: string | null;
   unidadAbreviatura: string | null;
   costoActual: number;
+  /** Costo promedio con el IVA del producto. */
+  costoActualConIva?: number | null;
+  ivaPorcentaje?: number | null;
   stockActual: number;
   ultimoCostoCompra: number | null;
   costoCompraMinimo: number | null;

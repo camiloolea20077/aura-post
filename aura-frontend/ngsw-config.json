@@ -1,19 +1,31 @@
 {
   "$schema": "./node_modules/@angular/service-worker/config/schema.json",
   "appData": {
-    "version": "2026.12.05",
+    "version": "2026.12.13",
     "cambios": [
       {
-        "modulo": "Tareas",
-        "texto": "Nuevo módulo Tareas: asigne trabajo a su equipo con prioridad, fecha límite y revisión opcional. Cada usuario ve las suyas en \"Mis tareas\"."
+        "modulo": "Inventario",
+        "texto": "Nuevo botón Reporte en Stock: existencias con su stock mínimo, lo que falta y cuánto cuesta reponerlo, en Excel y PDF."
       },
       {
-        "modulo": "Tareas",
-        "texto": "En \"Tareas del equipo\" vea en qué va cada tarea: si ya la vieron, si la empezaron, si la entregaron y desde cuándo."
+        "modulo": "Dashboard",
+        "texto": "La tarjeta de inventario muestra cuánto entraría si se vende todo y cuánto sería la ganancia."
       },
       {
-        "modulo": "Tareas",
-        "texto": "Al asignar, reasignar o reabrir una tarea, el responsable recibe el aviso en la campana y por correo."
+        "modulo": "Compras",
+        "texto": "Nuevo reporte de compras por documento, proveedor o producto, con Excel y PDF. Está en el botón \"Reporte de compras\" de la pantalla Compras."
+      },
+      {
+        "modulo": "Reportes",
+        "texto": "El informe de stock muestra qué proveedor vende más barato y cuál más caro cada producto, en pantalla, Excel y PDF."
+      },
+      {
+        "modulo": "Productos",
+        "texto": "El listado muestra el costo total con IVA incluido; el historial de costos trae los dos, sin y con IVA."
+      },
+      {
+        "modulo": "Etiquetas",
+        "texto": "La ventana de impresión tiene vista previa y ya puede incluir el SKU en la etiqueta. Además puede eliminar el código de barras de un producto y generarle otro."
       }
     ]
   },

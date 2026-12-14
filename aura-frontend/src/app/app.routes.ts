@@ -344,6 +344,14 @@ export const routes: Routes = [
           ),
       },
       {
+        // Reporte de compras: cuelga de Compras y usa su mismo permiso.
+        path: 'compras/reporte',
+        loadComponent: () =>
+          import('./features/compras/reporte/reporte-compras.component').then(
+            (m) => m.ReporteComprasComponent,
+          ),
+      },
+      {
         path: 'compras/causaciones',
         loadComponent: () =>
           import('./features/compras/causaciones/index/index-causaciones.component').then(

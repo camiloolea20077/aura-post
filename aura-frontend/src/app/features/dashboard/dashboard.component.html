@@ -106,6 +106,20 @@
           <span class="kpi__icon kpi__icon--slate"><i class="pi pi-box"></i></span>
         </div>
         <div class="kpi__value">{{ formatCOP(dashboard.totalInventarioCosto) }}</div>
+        <dl class="kpi__proyeccion" *ngIf="dashboard.proyeccionVenta as v">
+          <div>
+            <dt>Si se vende todo</dt>
+            <dd>{{ formatCOP(v.valorVenta) }}</dd>
+          </div>
+          <div>
+            <dt>{{ v.ganancia < 0 ? "Pérdida" : "Ganancia" }}</dt>
+            <dd [class.gana]="v.ganancia > 0" [class.pierde]="v.ganancia < 0">{{ formatCOP(v.ganancia) }}</dd>
+          </div>
+        </dl>
+        <div class="kpi__meta">
+          Al precio 1, sin IVA<ng-container *ngIf="dashboard.proyeccionVenta?.productosSinPrecio as n">
+            · {{ n }} sin precio no {{ n === 1 ? "cuenta" : "cuentan" }}</ng-container>
+        </div>
         <div class="kpi__meta">
           <span *ngIf="!dashboard.stockBajo.length" class="ok">
             <i class="pi pi-check-circle"></i> Stock en orden

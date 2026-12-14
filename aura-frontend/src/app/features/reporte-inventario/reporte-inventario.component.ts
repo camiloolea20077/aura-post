@@ -1,33 +1,26 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ButtonModule } from 'primeng/button';
-import { TagModule } from 'primeng/tag';
-import { SkeletonModule } from 'primeng/skeleton';
-import { TableModule } from 'primeng/table';
-import { TooltipModule } from 'primeng/tooltip';
-import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
-import { lastValueFrom } from 'rxjs';
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { InputTextModule } from 'primeng/inputtext';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
+import { Observable, lastValueFrom } from 'rxjs';
+
+import { ReporteInventarioLineaModel } from '../../core/models/reporte-inventario.model';
 import { ReporteService } from '../../core/services/reporte.service';
-import { ProductoService } from '../../core/services/producto.service';
+import { AlertService } from '../../shared/pipes/alert.service';
+import { FechaEsPipe } from '../../shared/pipes/fecha-es.pipe';
 
-interface StatCard {
-  label: string;
-  value: string;
-  sub: string;
-  icon: string;
-  color: 'green' | 'blue' | 'purple' | 'red';
-}
+type FiltroStock = 'TODOS' | 'CON_STOCK' | 'SIN_STOCK' | 'INACTIVOS';
 
-interface ProductoRow {
-  sku: string;
-  nombre: string;
-  categoria: string;
-  costo: number;
-  precio: number;
-  activo: boolean;
-}
-
+/**
+ * Informe de stock: existencia de cada producto, su costo sin y con IVA, y qué
+ * proveedor lo vende más barato y más caro. En pantalla sale lo mismo que bajan
+ * el Excel y el PDF.
+ */
 @Component({
   selector: 'app-reporte-inventario',
   standalone: true,
@@ -35,149 +28,120 @@ interface ProductoRow {
     CommonModule,
     FormsModule,
     ButtonModule,
-    TagModule,
-    SkeletonModule,
-    TableModule,
-    TooltipModule,
+    DropdownModule,
     InputTextModule,
+    TableModule,
+    TagModule,
+    TooltipModule,
+    FechaEsPipe,
   ],
   templateUrl: './reporte-inventario.component.html',
   styleUrls: ['./reporte-inventario.component.scss'],
 })
 export class ReporteInventarioComponent implements OnInit {
+  private readonly reporteService = inject(ReporteService);
+  private readonly alertService = inject(AlertService);
+
+  readonly filtros: { label: string; value: FiltroStock }[] = [
+    { label: 'Todos los productos', value: 'TODOS' },
+    { label: 'Con existencias', value: 'CON_STOCK' },
+    { label: 'Sin existencias', value: 'SIN_STOCK' },
+    { label: 'Inactivos', value: 'INACTIVOS' },
+  ];
+
   busqueda = '';
-  loadingStats = true;
-  loadingTabla = true;
-  loadingExcel = false;
-  loadingPdf = false;
+  filtro: FiltroStock = 'TODOS';
+  loading = true;
+  descargando: 'excel' | 'pdf' | null = null;
 
-  stats: StatCard[] = [];
-  productos: ProductoRow[] = [];
-  productosFiltrados: ProductoRow[] = [];
-
-  // Distribución por categoría (mini donut en CSS)
-  categorias: {
-    nombre: string;
-    cantidad: number;
-    pct: number;
-    color: string;
-  }[] = [];
-
-  constructor(
-    private reporteService: ReporteService,
-    private productoService: ProductoService,
-  ) {}
+  lineas: ReporteInventarioLineaModel[] = [];
+  visibles: ReporteInventarioLineaModel[] = [];
 
   ngOnInit(): void {
-    this.cargarDatos();
+    this.cargar();
   }
 
-  async cargarDatos(): Promise<void> {
-    this.loadingStats = true;
-    this.loadingTabla = true;
-
+  async cargar(): Promise<void> {
+    this.loading = true;
     try {
-      const response = await lastValueFrom(
-        this.productoService.page({
-          page: 0,
-          rows: 1000,
-        }),
-      );
-      const productos = response?.data?.content ?? [];
-
-      // Mapear ProductoTableModel a ProductoRow
-      const rows: ProductoRow[] = productos.map((p) => ({
-        sku: p.sku || '',
-        nombre: p.nombre,
-        categoria: p.categoriaNombre || 'Sin categoría',
-        costo: p.costo,
-        precio: p.precio,
-        activo: p.activo,
-      }));
-
-      this.productos = rows;
-      this.productosFiltrados = rows;
-
-      const activos = rows.filter((p) => p.activo);
-      const inactivos = rows.filter((p) => !p.activo);
-
-      this.stats = [
-        {
-          label: 'Total Productos',
-          value: `${rows.length}`,
-          sub: `${inactivos.length} inactivos`,
-          icon: 'pi-tags',
-          color: 'purple',
-        },
-        {
-          label: 'Categorías',
-          value: `${new Set(rows.map((p) => p.categoria)).size}`,
-          sub: 'Familias de productos',
-          icon: 'pi-th-large',
-          color: 'green',
-        },
-      ];
-
-      // Distribución por categoría
-      const catMap: Record<string, number> = {};
-      rows.forEach((p) => {
-        catMap[p.categoria] = (catMap[p.categoria] ?? 0) + 1;
-      });
-      const colors = ['#7c3aed', '#2563eb', '#16a34a', '#d97706', '#dc2626'];
-      this.categorias = Object.entries(catMap).map(([nombre, cantidad], i) => ({
-        nombre,
-        cantidad,
-        pct: Math.round((cantidad / rows.length) * 100),
-        color: colors[i % colors.length],
-      }));
-    } catch (error) {
-      console.error('[ReporteInventario] Error cargando productos:', error);
+      const res = await lastValueFrom(this.reporteService.inventario());
+      this.lineas = res?.data ?? [];
+      this.filtrar();
+    } catch {
+      this.alertService.showError('Error', 'No se pudo cargar el informe de stock.');
     } finally {
-      this.loadingStats = false;
-      this.loadingTabla = false;
+      this.loading = false;
     }
   }
 
+  /** Busca por producto, SKU, categoría o proveedor. */
   filtrar(): void {
     const q = this.busqueda.toLowerCase().trim();
-    this.productosFiltrados = q
-      ? this.productos.filter(
-          (p) =>
-            p.nombre.toLowerCase().includes(q) ||
-            p.sku.includes(q) ||
-            p.categoria.toLowerCase().includes(q),
-        )
-      : [...this.productos];
+    this.visibles = this.lineas.filter((l) => this.pasaFiltro(l) && (!q || this.contiene(l, q)));
   }
 
-  descargarExcel(): void {
-    this.loadingExcel = true;
-    this.reporteService.inventarioExcel().subscribe({
-      next: (b) => this.reporteService.descargar(b, 'reporte_inventario.xlsx'),
-      complete: () => (this.loadingExcel = false),
-      error: () => (this.loadingExcel = false),
-    });
+  limpiarBusqueda(): void {
+    this.busqueda = '';
+    this.filtrar();
   }
 
-  descargarPdf(): void {
-    this.loadingPdf = true;
-    this.reporteService.inventarioPdf().subscribe({
-      next: (b) => this.reporteService.visualizarPdf(b),
-      complete: () => (this.loadingPdf = false),
-      error: () => (this.loadingPdf = false),
-    });
+  descargarExcel(): Promise<void> {
+    return this.descargar('excel', this.reporteService.inventarioExcel(), (b) =>
+      this.reporteService.descargar(b, 'informe_stock.xlsx'),
+    );
   }
 
-  severityStock(p: ProductoRow): 'success' | 'warn' | 'danger' {
-    if (!p.activo) return 'danger';
-    return 'success';
+  descargarPdf(): Promise<void> {
+    return this.descargar('pdf', this.reporteService.inventarioPdf(), (b) =>
+      this.reporteService.visualizarPdf(b),
+    );
   }
 
-  cop(v: number): string {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      maximumFractionDigits: 0,
-    }).format(v);
+  estado(l: ReporteInventarioLineaModel): string {
+    if (!l.activo) return 'Inactivo';
+    return Number(l.stock) === 0 ? 'Sin stock' : 'Activo';
+  }
+
+  severidad(l: ReporteInventarioLineaModel): 'success' | 'warn' | 'secondary' {
+    if (!l.activo) return 'secondary';
+    return Number(l.stock) === 0 ? 'warn' : 'success';
+  }
+
+  private pasaFiltro(l: ReporteInventarioLineaModel): boolean {
+    switch (this.filtro) {
+      case 'CON_STOCK':
+        return l.activo && Number(l.stock) > 0;
+      case 'SIN_STOCK':
+        return l.activo && Number(l.stock) <= 0;
+      case 'INACTIVOS':
+        return !l.activo;
+      default:
+        return true;
+    }
+  }
+
+  private contiene(l: ReporteInventarioLineaModel, q: string): boolean {
+    return [
+      l.nombre,
+      l.sku,
+      l.categoria,
+      l.proveedores?.baratoProveedorNombre,
+      l.proveedores?.caroProveedorNombre,
+    ].some((t) => !!t && t.toLowerCase().includes(q));
+  }
+
+  private async descargar(
+    formato: 'excel' | 'pdf',
+    peticion: Observable<Blob>,
+    guardar: (b: Blob) => void,
+  ): Promise<void> {
+    this.descargando = formato;
+    try {
+      guardar(await lastValueFrom(peticion));
+    } catch {
+      this.alertService.showError('Error', 'No se pudo generar el archivo.');
+    } finally {
+      this.descargando = null;
+    }
   }
 }

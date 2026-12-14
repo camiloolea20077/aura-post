@@ -299,23 +299,24 @@ export const CATALOGO: ManualModulo[] = [
     titulo: 'Etiquetas de precio',
     icono: 'pi pi-barcode',
     rutas: ['/catalogo/etiquetas'],
-    resumen: 'Generar códigos de barras EAN-13 para los productos que no tienen y imprimir etiquetas con nombre y precio.',
+    resumen: 'Generar códigos de barras EAN-13 para los productos que no tienen y imprimir etiquetas con nombre, SKU y precio.',
     secciones: [
       {
         titulo: 'Imprimir etiquetas',
         pasos: [
           'Busque los productos y marque los que va a imprimir. En "Copias" indique cuántas de cada uno.',
           'Si un producto dice "Sin código", use "Generar" (o "Generar códigos" para todos): crea un EAN-13 y lo guarda en el producto.',
-          '"Configurar e Imprimir": número de columnas, espaciado, márgenes, mostrar nombre y precio, tamaño de letra y ancho del código.',
-          '"Saltar espacios" deja huecos en blanco para aprovechar hojas ya usadas; "Ahorrar papel" ajusta el largo para impresoras térmicas.',
-          'Imprimir etiquetas.',
+          'Para cambiar un código, use la papelera junto a él y después "Generar": sale uno distinto. Las etiquetas viejas dejan de leerse, así que reimprímalas.',
+          '"Imprimir etiquetas": elija qué lleva la etiqueta (nombre, SKU, precio), los tamaños y las etiquetas por fila. La vista previa cambia mientras ajusta.',
+          '"Espacios en blanco al inicio" aprovecha hojas ya empezadas; en "Largo de la hoja", "Ajustada" es para impresoras térmicas de rollo.',
+          'Pulse Imprimir. La configuración queda guardada en este equipo.',
         ],
       },
     ],
     errores: [
       {
-        mensaje: 'El código … ya está en uso; asígnelo manualmente desde el producto',
-        causa: 'El código generado coincide con uno existente.',
+        mensaje: 'No se encontró un código libre; asígnelo manualmente desde el producto',
+        causa: 'Los códigos que se intentaron generar ya estaban en uso.',
         solucion: 'Escriba otro código en la ficha del producto.',
       },
     ],

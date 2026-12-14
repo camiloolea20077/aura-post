@@ -173,6 +173,34 @@ export const COMPRAS_VENTAS: ManualModulo[] = [
     ],
   },
   {
+    id: 'reporte-compras',
+    grupo: 'Compras',
+    titulo: 'Reporte de compras',
+    icono: 'pi pi-chart-bar',
+    rutas: ['/compras/reporte'],
+    resumen:
+      'Lo comprado en un rango de fechas, visto por documento, por proveedor o por producto, con Excel y PDF.',
+    secciones: [
+      {
+        titulo: 'Usarlo',
+        pasos: [
+          'Compras → botón "Reporte de compras".',
+          'Elija las fechas (arranca en el mes en curso) y, si quiere, una sede o un proveedor.',
+          'En "Ver por" escoja Documento, Proveedor o Producto.',
+          'Excel baja un libro con las tres vistas; PDF baja la vista que está mirando, con los totales.',
+        ],
+        notas: ['Las compras anuladas no entran y las notas crédito restan.'],
+      },
+      {
+        titulo: 'Por producto',
+        texto: [
+          'Muestra cuánto se compró, el costo promedio sin y con IVA, y el proveedor más barato y el más caro según el último precio de cada uno. Los costos no incluyen fletes.',
+        ],
+      },
+    ],
+    errores: [],
+  },
+  {
     id: 'devoluciones-compra',
     grupo: 'Compras',
     titulo: 'Devoluciones en compras',

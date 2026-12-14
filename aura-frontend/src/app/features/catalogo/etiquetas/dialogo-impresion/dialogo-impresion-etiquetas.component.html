@@ -1,0 +1,171 @@
+<p-dialog
+  header="Imprimir etiquetas"
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '880px', maxWidth: '96vw' }"
+  [contentStyle]="{ padding: '0' }"
+  styleClass="dialogo-etiquetas"
+  (onHide)="cerrar()"
+>
+  <div class="cuerpo">
+    <div class="opciones">
+      <section>
+        <h3>Qué lleva la etiqueta</h3>
+        <div class="contenido">
+          <div class="check">
+            <p-checkbox [(ngModel)]="settings.mostrarNombre" [binary]="true" inputId="et-nombre" />
+            <label for="et-nombre">Nombre</label>
+          </div>
+          <div class="check">
+            <p-checkbox [(ngModel)]="settings.mostrarSku" [binary]="true" inputId="et-sku" />
+            <label for="et-sku">SKU</label>
+          </div>
+          <div class="check">
+            <p-checkbox [(ngModel)]="settings.mostrarPrecio" [binary]="true" inputId="et-precio" />
+            <label for="et-precio">Precio</label>
+          </div>
+        </div>
+        <p class="ayuda" *ngIf="settings.mostrarSku && sinSku > 0">
+          {{ sinSku === 1 ? "1 producto no tiene SKU" : sinSku + " productos no tienen SKU" }}: su etiqueta sale sin esa línea.
+        </p>
+      </section>
+
+      <section>
+        <h3>Tamaños</h3>
+        <div class="rejilla">
+          <div class="campo" *ngIf="settings.mostrarNombre || settings.mostrarPrecio">
+            <span class="rotulo">Nombre y precio <b>{{ settings.fontSizeTitulo }} px</b></span>
+            <p-slider [(ngModel)]="settings.fontSizeTitulo" [min]="8" [max]="32" />
+          </div>
+          <div class="campo">
+            <span class="rotulo">Número del código de barras <b>{{ settings.fontSizeCodigo }} px</b></span>
+            <p-slider [(ngModel)]="settings.fontSizeCodigo" [min]="8" [max]="40" />
+          </div>
+          <div class="campo" *ngIf="settings.mostrarSku">
+            <span class="rotulo">SKU <b>{{ settings.fontSizeSku }} px</b></span>
+            <p-slider [(ngModel)]="settings.fontSizeSku" [min]="8" [max]="40" />
+          </div>
+          <div class="campo">
+            <span class="rotulo">Ancho del código de barras <b>{{ settings.anchoEtiqueta }}%</b></span>
+            <p-slider [(ngModel)]="settings.anchoEtiqueta" [min]="50" [max]="100" />
+          </div>
+          <div class="campo" *ngIf="settings.mostrarNombre">
+            <span class="rotulo">Largo del nombre <b>{{ settings.maxCaracteresNombre }} letras</b></span>
+            <p-slider [(ngModel)]="settings.maxCaracteresNombre" [min]="10" [max]="80" />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3>Hoja</h3>
+        <div class="rejilla">
+          <div class="campo">
+            <label for="et-columnas">Etiquetas por fila</label>
+            <p-dropdown
+              inputId="et-columnas"
+              [options]="columnasOpts"
+              [(ngModel)]="settings.columnas"
+              optionLabel="label"
+              optionValue="value"
+              appendTo="body"
+            />
+          </div>
+          <div class="campo">
+            <label for="et-hoja">Largo de la hoja</label>
+            <p-dropdown
+              inputId="et-hoja"
+              [options]="hojaOpts"
+              [(ngModel)]="hoja"
+              optionLabel="label"
+              optionValue="value"
+              appendTo="body"
+            />
+          </div>
+          <div class="campo">
+            <span class="rotulo">Separación <b>{{ settings.espaciado }} px</b></span>
+            <p-slider [(ngModel)]="settings.espaciado" [min]="0" [max]="50" />
+          </div>
+          <div class="campo">
+            <span class="rotulo">Margen a los lados <b>{{ settings.marginHorizontal }} px</b></span>
+            <p-slider [(ngModel)]="settings.marginHorizontal" [min]="0" [max]="150" />
+          </div>
+          <div class="campo">
+            <span class="rotulo">Margen arriba y abajo <b>{{ settings.marginVertical }} px</b></span>
+            <p-slider [(ngModel)]="settings.marginVertical" [min]="0" [max]="150" />
+          </div>
+          <div class="campo">
+            <label for="et-saltar">Espacios en blanco al inicio</label>
+            <p-inputNumber
+              inputId="et-saltar"
+              [(ngModel)]="settings.saltarEtiquetas"
+              [min]="0"
+              [max]="50"
+              [showButtons]="true"
+              [allowEmpty]="false"
+            />
+            <small class="ayuda">Para aprovechar una hoja ya empezada.</small>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="previa" aria-label="Vista previa">
+      <ng-container *ngIf="visibles.length; else cargando">
+        <div class="previa__bloque">
+          <span class="previa__titulo">Cada etiqueta</span>
+          <div class="papel papel--muestra">
+            <ng-container *ngTemplateOutlet="etiqueta; context: { $implicit: visibles[0] }" />
+          </div>
+        </div>
+
+        <div class="previa__bloque previa__bloque--hoja">
+          <span class="previa__titulo">En la hoja</span>
+          <div
+            class="papel hoja"
+            [style.zoom]="zoom"
+            [style.grid-template-columns]="'repeat(' + settings.columnas + ', minmax(0, 1fr))'"
+            [style.gap.px]="settings.espaciado"
+            [style.padding]="settings.marginVertical + 'px ' + settings.marginHorizontal + 'px'"
+          >
+            <ng-container *ngFor="let e of visibles">
+              <ng-container *ngTemplateOutlet="etiqueta; context: { $implicit: e }" />
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #cargando><span class="ayuda">Preparando la vista previa…</span></ng-template>
+      <p class="ayuda">El tamaño final depende del papel de su impresora.</p>
+    </aside>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancelar" class="p-button-text" (click)="cerrar()"></button>
+    <button
+      pButton
+      type="button"
+      [label]="total === 1 ? 'Imprimir 1 etiqueta' : 'Imprimir ' + total + ' etiquetas'"
+      icon="pi pi-print"
+      class="btn-aura"
+      [loading]="imprimiendo"
+      (click)="imprimir()"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<ng-template #etiqueta let-e>
+  <div class="etiqueta">
+    <div class="e-nombre" *ngIf="settings.mostrarNombre" [style.font-size.px]="settings.fontSizeTitulo">
+      {{ nombre(e) }}
+    </div>
+    <div class="e-sku" *ngIf="settings.mostrarSku && e.sku" [style.font-size.px]="settings.fontSizeSku">
+      SKU: {{ e.sku }}
+    </div>
+    <div class="e-precio" *ngIf="settings.mostrarPrecio" [style.font-size.px]="settings.fontSizeTitulo + 2">
+      {{ precio(e.precio) }}
+    </div>
+    <img *ngIf="e.barras" [src]="e.barras" alt="" [style.width.%]="settings.anchoEtiqueta" />
+    <div class="e-codigo" [style.font-size.px]="settings.fontSizeCodigo">{{ e.codigo }}</div>
+  </div>
+</ng-template>

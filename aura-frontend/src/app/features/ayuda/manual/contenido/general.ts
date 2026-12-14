@@ -530,6 +530,7 @@ export const GENERAL: ManualModulo[] = [
         titulo: 'Tablero de punto de venta',
         texto: [
           'Ventas de hoy, ventas del mes, compras del mes e inventario a costo de la sucursal actual.',
+          '"Si se vende todo" es lo que valdría vender las existencias de hoy al Precio 1, sin IVA, y "Ganancia" lo que quedaría después del costo. No cuenta insumos ni productos sin precio.',
           'Ventas de la semana (lunes a domingo), medios de pago del mes y el más usado.',
           'Vencimientos: lotes vencidos y por vencer en los próximos días, con botón "Dar de baja ahora" que abre la merma.',
           'Stock bajo: productos por debajo del mínimo configurado en Inventario → Stock.',

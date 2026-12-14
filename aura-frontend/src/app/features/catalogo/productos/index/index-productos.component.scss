@@ -133,11 +133,19 @@
   font-size: 0.85rem;
 }
 
+.cost-iva {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.74rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
 .cost-value {
   font-family: "JetBrains Mono", monospace;
-  font-weight: 600;
-  color: #64748b;
-  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1e293b;
+  font-size: 0.85rem;
 }
 
 // ─── Actions ──────────────────────────────────────────────────

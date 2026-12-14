@@ -32,6 +32,10 @@
           <span class="hc-kpi__valor principal">{{ formatCOP(h.costoActual) }}</span>
         </div>
         <div class="hc-kpi">
+          <span class="hc-kpi__label">Con IVA ({{ h.ivaPorcentaje || 0 | number: '1.0-2' }}%)</span>
+          <span class="hc-kpi__valor">{{ formatCOP(h.costoActualConIva) }}</span>
+        </div>
+        <div class="hc-kpi">
           <span class="hc-kpi__label">Existencia</span>
           <span class="hc-kpi__valor">{{ h.stockActual | number: '1.0-4' }} {{ h.unidadAbreviatura }}</span>
         </div>
@@ -116,6 +120,7 @@
                 <th class="text-right">Costo unit.</th>
                 <th class="text-right">Desc.</th>
                 <th class="text-right">Costo neto</th>
+                <th class="text-right">Con IVA</th>
                 <th class="text-right">Subtotal</th>
               </tr>
             </ng-template>
@@ -144,6 +149,7 @@
                     pTooltip="Costo unitario sin descuento, antes de fletes e IVA" tooltipPosition="top">
                   {{ formatCOP(c.costoNeto) }}
                 </td>
+                <td class="text-right mono">{{ formatCOP(c.costoNetoConIva) }}</td>
                 <td class="text-right mono">{{ formatCOP(c.subtotalLinea) }}</td>
               </tr>
             </ng-template>

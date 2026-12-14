@@ -9,19 +9,16 @@ import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 import { TagModule } from 'primeng/tag';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { SplitButtonModule } from 'primeng/splitbutton';
-import { DialogModule } from 'primeng/dialog';
-import { SliderModule } from 'primeng/slider';
-import { ToggleButtonModule } from 'primeng/togglebutton';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { MessageService, MenuItem } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { lastValueFrom } from 'rxjs';
 import { ProductoSinCodigo } from '../../../../core/models/etiquetas.model';
 import { ProductoService } from '../../../../core/services/producto.service';
 import { AlertService } from '../../../../shared/pipes/alert.service';
+import { DialogoImpresionEtiquetasComponent } from '../dialogo-impresion/dialogo-impresion-etiquetas.component';
+import { PuedeDirective } from '../../../../shared/directives/puede.directive';
 import { filterTable } from '../../../../shared/utils/filter-post.model';
-
-const STORAGE_KEY = 'aura_pos_print_settings';
 
 @Component({
   selector: 'app-etiquetas',
@@ -37,13 +34,12 @@ const STORAGE_KEY = 'aura_pos_print_settings';
     TooltipModule,
     TagModule,
     ProgressSpinnerModule,
-    SplitButtonModule,
-    DialogModule,
-    SliderModule,
-    ToggleButtonModule,
     SelectButtonModule,
+    ConfirmDialogModule,
+    PuedeDirective,
+    DialogoImpresionEtiquetasComponent,
   ],
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './etiquetas.component.html',
   styleUrls: ['./etiquetas.component.scss'],
 })
@@ -52,28 +48,8 @@ export class EtiquetasComponent implements OnInit {
   public isLoading = false;
   public busqueda = '';
   public showSettings = false;
-  public settings = {
-    columnas: 1,
-    fontSizeTitulo: 14,
-    fontSizeCodigo: 12,
-    mostrarPrecio: true,
-    mostrarNombre: true,
-    maxCaracteresNombre: 50,
-    espaciado: 10,
-    anchoEtiqueta: 100, // porcentaje
-    marginVertical: 5,
-    marginHorizontal: 5,
-    saltarEtiquetas: 0,
-    alinearFinal: true,
-    ahorrarPapel: false,
-  };
-
-  public opcionesColumnas = [
-    { label: '1 Col', value: 1 },
-    { label: '2 Col', value: 2 },
-    { label: '3 Col', value: 3 },
-    { label: '4 Col', value: 4 },
-  ];
+  /** Los elegidos que ya tienen código: lo que recibe el diálogo de impresión. */
+  public paraImprimir: ProductoSinCodigo[] = [];
 
   /** El código ya impreso sigue siendo válido: por defecto se ven todos. */
   public filtroEstado: 'todos' | 'con' | 'sin' = 'todos';
@@ -145,32 +121,12 @@ export class EtiquetasComponent implements OnInit {
   constructor(
     private readonly productoService: ProductoService,
     private readonly alertService: AlertService,
+    private readonly confirmationService: ConfirmationService,
     private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
-    this.cargarSettings();
-    this.cargarJsBarcode();
     this.cargarProductos();
-  }
-
-  private cargarSettings(): void {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        this.settings = { ...this.settings, ...JSON.parse(saved) };
-      } catch (e) {
-        console.error('Error al cargar settings:', e);
-      }
-    }
-  }
-
-  private cargarJsBarcode(): void {
-    if ((window as any).JsBarcode) return;
-    const script = document.createElement('script');
-    script.src =
-      'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js';
-    document.head.appendChild(script);
   }
 
   async cargarProductos(): Promise<void> {
@@ -215,16 +171,6 @@ export class EtiquetasComponent implements OnInit {
     this.productosFiltrados.forEach((p) => (p.seleccionado = nuevoEstado));
   }
 
-  generarCodigoEan13(id: number): string {
-    const base = `200${String(id).padStart(9, '0')}`;
-    let suma = 0;
-    for (let i = 0; i < 12; i++) {
-      suma += parseInt(base[i]) * (i % 2 === 0 ? 1 : 3);
-    }
-    const control = (10 - (suma % 10)) % 10;
-    return base + control;
-  }
-
   async generarCodigo(p: ProductoSinCodigo): Promise<void> {
     if (p.codigoBarras) return; // ya tiene: reimprimir no lo cambia
 
@@ -234,8 +180,8 @@ export class EtiquetasComponent implements OnInit {
       const res = await lastValueFrom(
         this.productoService.generarCodigoBarras(p.id),
       );
-      const codigo: string =
-        res?.data?.codigoBarras ?? this.generarCodigoEan13(p.id);
+      const codigo: string | null = res?.data?.codigoBarras ?? null;
+      if (!codigo) throw new Error('El servidor no devolvió el código');
       p.codigoGenerado = codigo;
       p.codigoBarras = codigo;
       p.guardado = true;
@@ -252,6 +198,43 @@ export class EtiquetasComponent implements OnInit {
     }
   }
 
+  confirmarQuitarCodigo(p: ProductoSinCodigo): void {
+    this.confirmationService.confirm({
+      header: 'Eliminar código de barras',
+      message: `Se eliminará el código ${p.codigoBarras} de ${p.nombre}. Las etiquetas que ya tenga pegadas con ese código dejarán de leerse en la caja. Después puede generar uno nuevo.`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Eliminar código',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => this.quitarCodigo(p),
+    });
+  }
+
+  private async quitarCodigo(p: ProductoSinCodigo): Promise<void> {
+    p.generando = true;
+    try {
+      await lastValueFrom(this.productoService.quitarCodigoBarras(p.id));
+      // La fila se queda a la vista aunque el filtro sea "Con código": lo normal
+      // es generarle el nuevo enseguida.
+      p.codigoBarras = null;
+      p.codigoGenerado = null;
+      p.guardado = false;
+      p.recienGenerado = false;
+      this.alertService.showSuccess(
+        'Código eliminado',
+        `${p.nombre} quedó sin código. Use "Generar" para crear uno nuevo.`,
+      );
+    } catch (err: any) {
+      this.alertService.showError(
+        'Error',
+        err?.error?.message || 'No se pudo eliminar el código.',
+      );
+    } finally {
+      p.generando = false;
+      this.cdr.detectChanges();
+    }
+  }
+
   async generarTodosSeleccionados(): Promise<void> {
     const pendientes = this.seleccionados.filter((p) => !p.codigoBarras);
     if (!pendientes.length) return;
@@ -261,8 +244,8 @@ export class EtiquetasComponent implements OnInit {
   }
 
   abrirConfiguracion(): void {
-    const paraPrint = this.seleccionados.filter((p) => !!p.codigoBarras);
-    if (!paraPrint.length) {
+    this.paraImprimir = this.seleccionados.filter((p) => !!p.codigoBarras);
+    if (!this.paraImprimir.length) {
       this.alertService.showWarn(
         'Sin etiquetas',
         'Genera primero los códigos de los productos seleccionados.',
@@ -270,223 +253,5 @@ export class EtiquetasComponent implements OnInit {
       return;
     }
     this.showSettings = true;
-  }
-
-  imprimir(): void {
-    this.showSettings = false;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
-    this.imprimirOpPersonalizada();
-  }
-
-  async imprimirOpPersonalizada(): Promise<void> {
-    const paraPrint = this.seleccionados.filter((p) => !!p.codigoBarras);
-
-    await this.cargarJsBarcodePromise();
-    const settings = this.settings;
-    const lista: {
-      nombre: string;
-      codigo: string;
-      precio: number;
-      isPlaceholder?: boolean;
-    }[] = [];
-
-    // Agregar espacios vacíos si se solicita
-    if (settings.saltarEtiquetas > 0) {
-      for (let i = 0; i < settings.saltarEtiquetas; i++) {
-        lista.push({ nombre: '', codigo: '', precio: 0, isPlaceholder: true });
-      }
-    }
-
-    for (const p of paraPrint) {
-      const copias = Math.max(1, Math.floor(Number(p.copias) || 1));
-      for (let i = 0; i < copias; i++) {
-        lista.push({
-          nombre: this.truncarNombre(
-            p.nombre,
-            this.settings.maxCaracteresNombre,
-          ),
-          codigo: p.codigoBarras ?? p.codigoGenerado ?? '',
-          precio: p.precio,
-        });
-      }
-    }
-
-    const ventana = window.open('', '_blank', 'width=800,height=600');
-    if (!ventana) return;
-
-    const gridTemplateCols = `repeat(${this.settings.columnas}, 1fr)`;
-
-    ventana.document.write(`<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <title>Imprimir Etiquetas Personalizadas</title>
-  <style>
-    @page { margin: 0; size: auto; }
-    body { margin: 0; font-family: Arial, sans-serif; background: #eee; padding: 20px; }
-    
-    .grid-container {
-      display: grid;
-      grid-template-columns: ${gridTemplateCols};
-      gap: ${this.settings.espaciado}px;
-      width: 100%;
-      max-width: 1000px;
-      margin: 0 auto;
-      background: #fff;
-      padding: ${this.settings.marginVertical}px ${this.settings.marginHorizontal}px;
-      box-sizing: border-box;
-      ${
-        this.settings.ahorrarPapel
-          ? 'min-height: auto;'
-          : this.settings.alinearFinal
-          ? 'align-content: end; min-height: 97vh;'
-          : ''
-      }
-    }
-
-    .label {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid #eee;
-      padding: 10px;
-      box-sizing: border-box;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    .nombre {
-      font-size: ${this.settings.fontSizeTitulo}px;
-      font-weight: bold;
-      margin-bottom: 5px;
-      width: 100%;
-      word-wrap: break-word;
-    }
-
-    .barcode-container {
-      width: ${this.settings.anchoEtiqueta}%;
-      margin: 5px 0;
-    }
-
-    .barcode-img {
-      width: 100%;
-      height: auto;
-    }
-
-    .codigo-texto {
-      font-size: ${this.settings.fontSizeCodigo}px;
-      font-family: "Courier New", Courier, monospace;
-      margin-top: 2px;
-    }
-
-    .precio {
-      font-size: ${this.settings.fontSizeTitulo + 2}px;
-      font-weight: 800;
-      margin-top: 5px;
-      color: #000;
-    }
-
-    @media print {
-      body { padding: 0; background: #fff; }
-      .grid-container { border: none; max-width: none; }
-      .label { border: none; page-break-inside: avoid; }
-    }
-  </style>
-</head>
-<body>
-  <div class="grid-container" id="labels"></div>
-  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-  <script>
-    const labels = ${JSON.stringify(lista)};
-    const settings = ${JSON.stringify(this.settings)};
-    const container = document.getElementById('labels');
-    
-    labels.forEach((item, index) => {
-      const div = document.createElement('div');
-      div.className = 'label';
-      
-      if (item.isPlaceholder) {
-        div.style.border = 'none';
-        container.appendChild(div);
-        return;
-      }
-
-      if (settings.mostrarNombre) {
-        const nombre = document.createElement('div');
-        nombre.className = 'nombre';
-        nombre.innerText = item.nombre;
-        div.appendChild(nombre);
-      }
-
-      if (settings.mostrarPrecio) {
-        const precio = document.createElement('div');
-        precio.className = 'precio';
-        precio.innerText = '$' + new Intl.NumberFormat('es-CO').format(item.precio);
-        div.appendChild(precio);
-      }
-      
-      const bcContainer = document.createElement('div');
-      bcContainer.className = 'barcode-container';
-      const canvas = document.createElement('canvas');
-      canvas.id = 'bc-' + index;
-      canvas.className = 'barcode-img';
-      bcContainer.appendChild(canvas);
-      div.appendChild(bcContainer);
-      
-      const codigo = document.createElement('div');
-      codigo.className = 'codigo-texto';
-      codigo.innerText = item.codigo;
-      div.appendChild(codigo);
-
-      container.appendChild(div);
-      
-      try {
-        JsBarcode('#bc-' + index, item.codigo, {
-          format: 'EAN13',
-          width: 2,
-          height: 50,
-          displayValue: false,
-          margin: 0
-        });
-      } catch(e) {
-        console.error(e);
-      }
-    });
-
-    window.onload = function() {
-      if (settings.ahorrarPapel) {
-        const height = container.offsetHeight;
-        const style = document.createElement('style');
-        style.innerHTML = '@page { size: auto ' + height + 'px; margin: 0; }';
-        document.head.appendChild(style);
-      }
-      
-      setTimeout(() => {
-        window.print();
-      }, 500);
-    };
-  </script>
-</body>
-</html>`);
-    ventana.document.close();
-  }
-
-  private cargarJsBarcodePromise(): Promise<void> {
-    return new Promise((resolve) => {
-      if ((window as any).JsBarcode) {
-        resolve();
-        return;
-      }
-      const script = document.createElement('script');
-      script.src =
-        'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js';
-      script.onload = () => resolve();
-      document.head.appendChild(script);
-    });
-  }
-
-  private truncarNombre(nombre: string, max = 35): string {
-    return nombre.length > max ? nombre.substring(0, max) + '…' : nombre;
   }
 }

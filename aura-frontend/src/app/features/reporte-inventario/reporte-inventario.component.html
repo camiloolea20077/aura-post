@@ -1,177 +1,155 @@
-<div class="rpt-page">
-  <!-- ── Header ─────────────────────────────────────────── -->
-  <div class="rpt-header">
-    <div class="rpt-header__left">
-      <div class="rpt-icon rpt-icon--inv">
-        <i class="pi pi-box"></i>
-      </div>
-      <div>
-        <h2 class="rpt-title">Reporte de Inventario</h2>
-        <p class="rpt-sub">Estado actual de productos y existencias</p>
-      </div>
-    </div>
-
-    <div class="rpt-header__right">
-      <!-- Búsqueda -->
-      <div class="search-wrap">
-        <i class="pi pi-search search-ico"></i>
-        <input
-          pInputText
-          type="text"
-          [(ngModel)]="busqueda"
-          (input)="filtrar()"
-          placeholder="Buscar producto, SKU…"
-          class="search-input"
-        />
-      </div>
-
-      <!-- Botones descarga -->
-      <div class="download-btns">
-        <p-button
-          icon="pi pi-file-excel"
-          label="Excel"
-          size="small"
-          severity="success"
-          [loading]="loadingExcel"
-          (onClick)="descargarExcel()"
-          pTooltip="Descargar Excel"
-          tooltipPosition="bottom"
-        />
-        <p-button
-          icon="pi pi-file-pdf"
-          label="PDF"
-          size="small"
-          severity="danger"
-          [loading]="loadingPdf"
-          (onClick)="descargarPdf()"
-          pTooltip="Descargar PDF"
-          tooltipPosition="bottom"
-        />
-      </div>
-    </div>
-  </div>
-
-  <!-- ── Stat cards ──────────────────────────────────────── -->
-  <div class="stats-grid">
-    <ng-container *ngIf="loadingStats">
-      <div class="stat-card" *ngFor="let _ of [1, 2, 3, 4]">
-        <p-skeleton height="88px" borderRadius="14px" />
-      </div>
-    </ng-container>
-
-    <div class="stat-card stat-card--{{ s.color }}" *ngFor="let s of stats">
-      <div class="stat-card__icon"><i class="pi {{ s.icon }}"></i></div>
-      <div class="stat-card__body">
-        <span class="stat-value">{{ s.value }}</span>
-        <span class="stat-label">{{ s.label }}</span>
-        <span class="stat-sub">{{ s.sub }}</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── Categorías + Tabla ──────────────────────────────── -->
-  <div class="bottom-row">
-    <!-- Distribución por categoría -->
-    <div class="cat-card">
-      <p class="cat-card__title">Distribución por categoría</p>
-
-      <div class="cat-list" *ngIf="!loadingStats">
-        <div class="cat-item" *ngFor="let c of categorias">
-          <div class="cat-item__info">
-            <span class="cat-dot" [style.background]="c.color"></span>
-            <span class="cat-nombre">{{ c.nombre }}</span>
-          </div>
-          <div class="cat-bar-wrap">
-            <div
-              class="cat-bar"
-              [style.width.%]="c.pct"
-              [style.background]="c.color"
-            ></div>
-          </div>
-          <span class="cat-pct">{{ c.cantidad }} ({{ c.pct }}%)</span>
+<div class="page">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head__title">
+        <span class="header-icon"><i class="pi pi-box"></i></span>
+        <div>
+          <h1 class="title">Informe de stock</h1>
+          <p class="subtitle">Existencias, costo con IVA y qué proveedor vende más barato cada producto</p>
         </div>
       </div>
-
-      <div class="cat-list" *ngIf="loadingStats">
-        <div *ngFor="let _ of [1, 2, 3, 4]" style="margin-bottom: 0.75rem">
-          <p-skeleton height="28px" borderRadius="6px" />
+      <div class="card-head__actions">
+        <div class="card-head__btns">
+          <button
+            pButton
+            type="button"
+            label="Excel"
+            icon="pi pi-file-excel"
+            class="p-button-outlined"
+            pTooltip="Todos los productos"
+            tooltipPosition="bottom"
+            [loading]="descargando === 'excel'"
+            [disabled]="descargando !== null"
+            (click)="descargarExcel()"
+          ></button>
+          <button
+            pButton
+            type="button"
+            label="PDF"
+            icon="pi pi-file-pdf"
+            class="p-button-outlined"
+            pTooltip="Todos los productos"
+            tooltipPosition="bottom"
+            [loading]="descargando === 'pdf'"
+            [disabled]="descargando !== null"
+            (click)="descargarPdf()"
+          ></button>
+        </div>
+        <div class="card-head__search">
+          <p-dropdown
+            [options]="filtros"
+            [(ngModel)]="filtro"
+            optionLabel="label"
+            optionValue="value"
+            ariaLabel="Filtrar por existencias"
+            (onChange)="filtrar()"
+          />
+          <span class="search-wrap">
+            <i class="pi pi-search"></i>
+            <input
+              type="text"
+              pInputText
+              class="search-input"
+              placeholder="Buscar producto, SKU o proveedor..."
+              [(ngModel)]="busqueda"
+              (input)="filtrar()"
+              (keydown.escape)="limpiarBusqueda()"
+            />
+            <button *ngIf="busqueda" class="clear-btn" aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
+              <i class="pi pi-times"></i>
+            </button>
+          </span>
         </div>
       </div>
     </div>
 
-    <!-- Tabla de productos -->
-    <div class="tabla-card">
-      <p class="tabla-card__title">
-        <i class="pi pi-tags"></i> Productos
-        <span class="tabla-count">{{ productosFiltrados.length }}</span>
-      </p>
-
-      <p-table
-        [value]="productosFiltrados"
-        [loading]="loadingTabla"
-        [scrollable]="true"
-        scrollHeight="300px"
-        styleClass="p-datatable-sm aura-table"
-        showGridlines
-      >
-        <ng-template pTemplate="header">
-          <tr>
-            <th>SKU</th>
-            <th>Producto</th>
-            <th>Categoría</th>
-            <th class="col-c">Stock</th>
-            <th class="col-r">Costo</th>
-            <th class="col-r">Precio</th>
-            <th class="col-c">IVA</th>
-            <th class="col-c">Estado</th>
-          </tr>
-        </ng-template>
-
-        <ng-template pTemplate="body" let-p>
-          <tr
-            [class.row--inactivo]="!p.activo"
-            [class.row--sinstock]="p.activo && p.stock === 0"
+    <p-table
+      [value]="visibles"
+      [loading]="loading"
+      [paginator]="true"
+      [rows]="15"
+      [rowsPerPageOptions]="[15, 30, 50, 100]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first}-{last} de {totalRecords}"
+      showGridlines
+      [tableStyle]="{ 'min-width': '1100px' }"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="nombre" style="min-width: 220px">Producto <p-sortIcon field="nombre" /></th>
+          <th pSortableColumn="stock" class="text-right">Stock <p-sortIcon field="stock" /></th>
+          <th pSortableColumn="costo" class="text-right">Costo <p-sortIcon field="costo" /></th>
+          <th pSortableColumn="costoConIva" class="text-right">
+            Costo con IVA <p-sortIcon field="costoConIva" />
+          </th>
+          <th pSortableColumn="precio" class="text-right">Precio venta <p-sortIcon field="precio" /></th>
+          <th
+            style="min-width: 180px"
+            pTooltip="Último precio de compra de cada proveedor, sin IVA"
+            tooltipPosition="top"
           >
-            <td>
-              <span class="sku-chip">{{ p.sku }}</span>
-            </td>
-            <td class="col-nombre">{{ p.nombre }}</td>
-            <td>
-              <span class="cat-chip">{{ p.categoria }}</span>
-            </td>
-            <td class="col-c">
-              <p-tag
-                [value]="p.stock.toString()"
-                [severity]="severityStock(p)"
-                [rounded]="true"
-              />
-            </td>
-            <td class="col-r col-muted">{{ cop(p.costo) }}</td>
-            <td class="col-r">
-              <strong>{{ cop(p.precio) }}</strong>
-            </td>
-            <td class="col-c col-muted">{{ p.iva }}%</td>
-            <td class="col-c">
-              <p-tag
-                [value]="p.activo ? 'Activo' : 'Inactivo'"
-                [severity]="p.activo ? 'success' : 'secondary'"
-                [rounded]="true"
-              />
-            </td>
-          </tr>
-        </ng-template>
+            Proveedor más barato
+          </th>
+          <th
+            style="min-width: 180px"
+            pTooltip="Vacío si solo hay un proveedor o todos cobran igual"
+            tooltipPosition="top"
+          >
+            Proveedor más caro
+          </th>
+          <th class="text-center" style="width: 100px">Estado</th>
+        </tr>
+      </ng-template>
 
-        <ng-template pTemplate="emptymessage">
-          <tr>
-            <td colspan="8">
-              <div class="empty-msg">
-                <i class="pi pi-search"></i>
-                <p>Sin productos que coincidan</p>
-              </div>
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
+      <ng-template pTemplate="body" let-l>
+        <tr>
+          <td>
+            <span class="principal">{{ l.nombre }}</span>
+            <span class="secundario">
+              {{ l.sku || "Sin SKU" }}<ng-container *ngIf="l.categoria"> · {{ l.categoria }}</ng-container>
+            </span>
+          </td>
+          <td class="num num--fuerte" [class.num--alerta]="l.stock <= 0">{{ l.stock | number: "1.0-4" }}</td>
+          <td class="num">{{ l.costo | currency: "COP" : "symbol-narrow" : "1.0-0" }}</td>
+          <td class="num">
+            {{ l.costoConIva | currency: "COP" : "symbol-narrow" : "1.0-0" }}
+            <span class="secundario">IVA {{ l.ivaPorcentaje | number: "1.0-2" }}%</span>
+          </td>
+          <td class="num num--fuerte">{{ l.precio | currency: "COP" : "symbol-narrow" : "1.0-0" }}</td>
+          <td>
+            <ng-container *ngIf="l.proveedores as p; else sinProveedor">
+              <span class="principal">{{ p.baratoProveedorNombre }}</span>
+              <span class="precio precio--barato">
+                {{ p.baratoPrecio | currency: "COP" : "symbol-narrow" : "1.0-0" }}
+              </span>
+              <span class="secundario">{{ p.baratoFecha | fechaEs }}</span>
+            </ng-container>
+          </td>
+          <td>
+            <ng-container *ngIf="l.proveedores?.caroProveedorNombre; else sinProveedor">
+              <span class="principal">{{ l.proveedores.caroProveedorNombre }}</span>
+              <span class="precio precio--caro">
+                {{ l.proveedores.caroPrecio | currency: "COP" : "symbol-narrow" : "1.0-0" }}
+              </span>
+              <span class="secundario">{{ l.proveedores.caroFecha | fechaEs }}</span>
+            </ng-container>
+          </td>
+          <td class="text-center"><p-tag [value]="estado(l)" [severity]="severidad(l)" /></td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8">
+            <div class="empty-state" *ngIf="!loading">
+              <i class="pi pi-box"></i>
+              <p>{{ lineas.length ? "Ningún producto coincide con la búsqueda" : "No hay productos registrados" }}</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
   </div>
 </div>
+
+<ng-template #sinProveedor><span class="secundario">—</span></ng-template>
