@@ -155,6 +155,11 @@ export class IndexComprasComponent implements OnInit {
     this.router.navigate(['/compras/nueva']);
   }
 
+  /** Reporte por documento, proveedor y producto, con Excel y PDF. */
+  verReporte(): void {
+    this.router.navigate(['/compras/reporte']);
+  }
+
   editarCompra(item: CompraTableModel): void {
     this.router.navigate(['/compras', item.id, 'editar']);
   }

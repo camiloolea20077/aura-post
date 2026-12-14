@@ -250,8 +250,14 @@
 
           <!-- Costo -->
           <td class="text-right">
+            <!-- El total con IVA es lo que de verdad se paga; la base queda en el tooltip. -->
             <span class="cost-value">
-              {{ item.costo | currency: "COP" : "symbol-narrow" : "1.0-0" }}
+              {{ item.costoConIva ?? item.costo | currency: "COP" : "symbol-narrow" : "1.0-0" }}
+            </span>
+            <span class="cost-iva" *ngIf="item.ivaPorcentaje > 0 && item.costoConIva > 0"
+              [pTooltip]="'Sin IVA: ' + (item.costo | currency: 'COP' : 'symbol-narrow' : '1.0-0')"
+              tooltipPosition="top">
+              IVA {{ item.ivaPorcentaje | number: "1.0-2" }}% incluido
             </span>
           </td>
 

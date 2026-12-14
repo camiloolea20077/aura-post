@@ -28,6 +28,7 @@ import { BodegaService } from '../../../../core/services/bodega.service';
 
 import { PuedeDirective } from '../../../../shared/directives/puede.directive';
 import { ImportarExcelComponent } from '../../../../shared/components/importar-excel/importar-excel.component';
+import { ReporteStockMinimoComponent } from '../reporte-minimos/reporte-stock-minimo.component';
 import { PLANTILLA_SALDOS_INVENTARIO } from '../../../../shared/components/importar-excel/plantillas-catalogo';
 
 @Component({
@@ -35,6 +36,7 @@ import { PLANTILLA_SALDOS_INVENTARIO } from '../../../../shared/components/impor
   standalone: true,
   imports: [
     ImportarExcelComponent,
+    ReporteStockMinimoComponent,
     PuedeDirective,
     StockPresentacionPipe,
     CommonModule,
@@ -60,6 +62,16 @@ export class IndexInventarioComponent implements OnInit {
   // Importar desde Excel (docs/PLAN_EXCEL_IMPORTADORES_MODULOS.md §2c)
   readonly plantillaImportar = PLANTILLA_SALDOS_INVENTARIO;
   mostrarImportar = false;
+
+  // Reporte de existencias y stock mínimo de la sede y bodega elegidas
+  mostrarReporte = false;
+
+  /** "Sede Principal · Bodega 1": qué cubre el reporte. */
+  get lugar(): string {
+    const sede = this.sedesOpts.find((s) => s.id === this.sedeId)?.nombre ?? 'Todas las sedes';
+    const bodega = this.bodegaId ? this.bodegasOpts.find((b) => b.id === this.bodegaId)?.nombre : null;
+    return bodega ? `${sede} · ${bodega}` : sede;
+  }
 
   onImportado(): void {
     this.reloadTable();

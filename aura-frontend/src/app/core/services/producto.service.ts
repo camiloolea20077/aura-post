@@ -171,6 +171,14 @@ export class ProductoService {
     );
   }
 
+  /** Deja el producto sin código; luego se le puede generar otro distinto. */
+  quitarCodigoBarras(id: number): Observable<ResponseModel<any>> {
+    return this.http.patch<ResponseModel<any>>(
+      `${this.apiUrl}/${id}/codigo-barras/quitar`,
+      {},
+    );
+  }
+
   actualizarCodigoBarras(
     id: number,
     dto: { codigoBarras: string },

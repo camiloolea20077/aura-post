@@ -1,3 +1,5 @@
+import { PrecioProveedorProductoModel } from './reporte-inventario.model';
+
 // ─── Detalle ─────────────────────────────────────────────────
 export interface InventarioModel {
   id: number;
@@ -116,4 +118,26 @@ export interface SugeridoCompraModel {
   ultimoProveedorId: number | null;
   ultimoProveedorNombre: string | null;
   ultimaCompra: string | null;
+}
+
+// ─── Reporte de stock mínimo ─────────────────────────────────
+/** Existencia de un producto en una bodega frente a su mínimo. */
+export interface ReporteStockMinimoLineaModel {
+  productoId: number;
+  productoNombre: string;
+  productoSku: string | null;
+  categoriaNombre: string | null;
+  sucursalNombre: string;
+  bodegaNombre: string | null;
+  unidadAbreviatura: string | null;
+  stockActual: number;
+  /** 0 = sin mínimo configurado. */
+  stockMinimo: number;
+  bajoMinimo: boolean;
+  /** Unidades para volver al mínimo. */
+  faltante: number;
+  costoConIva: number;
+  /** Lo que costaría, con IVA, volver al mínimo. */
+  costoReposicion: number;
+  proveedores: PrecioProveedorProductoModel | null;
 }

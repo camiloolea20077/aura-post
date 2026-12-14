@@ -5,11 +5,20 @@ export interface DashboardDto {
   ventasMes:            ResumenVentasDto;
   totalComprasMes:      number;
   totalInventarioCosto: number;
+  proyeccionVenta?:     ProyeccionVentaInventarioDto | null;
   stockBajo:            ProductoStockBajoDto[];
   lotesProximosVencer:  LoteVencimientoDto[];
   ultimasVentas:        VentaRecienteDto[];
   topProductos:         TopProductoDto[];
   ultimosMovimientos:   MovimientoRecienteDto[];
+}
+
+/** Si se vendiera todo lo que hay hoy, al Precio 1 y sin IVA. */
+export interface ProyeccionVentaInventarioDto {
+  valorVenta:         number;
+  ganancia:           number;
+  /** Con existencias pero sin precio: no suman. */
+  productosSinPrecio: number;
 }
 
 export interface ResumenVentasDto {

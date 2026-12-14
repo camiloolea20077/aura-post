@@ -12,14 +12,24 @@
         </div>
       </div>
       <div class="card-head__actions">
-        <button *appPuede="'compras.compras:CREAR'"
-          pButton
-          type="button"
-          label="Nueva compra"
-          icon="pi pi-plus"
-          class="btn-verde"
-          (click)="openForm()"
-        ></button>
+        <div class="card-head__btns">
+          <button
+            pButton
+            type="button"
+            label="Reporte de compras"
+            icon="pi pi-chart-bar"
+            class="p-button-outlined"
+            (click)="verReporte()"
+          ></button>
+          <button *appPuede="'compras.compras:CREAR'"
+            pButton
+            type="button"
+            label="Nueva compra"
+            icon="pi pi-plus"
+            class="btn-verde"
+            (click)="openForm()"
+          ></button>
+        </div>
         <div class="card-head__search">
           <span class="search-wrap">
             <i class="pi pi-search"></i>

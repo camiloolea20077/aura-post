@@ -53,6 +53,7 @@ export const INVENTARIO: ManualModulo[] = [
           'El lápiz edita el stock mínimo (al llegar a ese nivel aparece en "Stock bajo" y en la campana) y la ubicación física (Estante A-3, Refrigerador).',
           '"Ver historial de movimientos" muestra el kardex del producto.',
           'El botón "Stock bajo" lista los productos que necesitan reabastecimiento.',
+          '"Reporte" baja en Excel o PDF las existencias de la sede y bodega elegidas con su stock mínimo, cuánto falta, cuánto costaría reponerlo con IVA y el proveedor más barato. Puede sacar solo los que están bajo el mínimo.',
         ],
       },
       {

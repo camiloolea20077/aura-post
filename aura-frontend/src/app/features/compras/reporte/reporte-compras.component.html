@@ -1,0 +1,326 @@
+<div class="page">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head__title">
+        <span class="header-icon"><i class="pi pi-chart-bar"></i></span>
+        <div>
+          <h1 class="title">Reporte de compras</h1>
+          <p class="subtitle">
+            Lo comprado en el rango, sin anuladas y con las devoluciones restadas
+          </p>
+        </div>
+      </div>
+      <div class="card-head__actions">
+        <div class="card-head__btns">
+          <button
+            pButton
+            type="button"
+            label="Volver"
+            icon="pi pi-arrow-left"
+            class="p-button-text"
+            (click)="volver()"
+          ></button>
+          <button
+            pButton
+            type="button"
+            label="Excel"
+            icon="pi pi-file-excel"
+            class="p-button-outlined"
+            pTooltip="Un libro con documentos, proveedores y productos"
+            tooltipPosition="bottom"
+            [loading]="exportando === 'excel'"
+            [disabled]="loading || sinDatos"
+            (click)="exportar('excel')"
+          ></button>
+          <button
+            pButton
+            type="button"
+            label="PDF"
+            icon="pi pi-file-pdf"
+            class="p-button-outlined"
+            pTooltip="La vista que está mirando"
+            tooltipPosition="bottom"
+            [loading]="exportando === 'pdf'"
+            [disabled]="loading || sinDatos"
+            (click)="exportar('pdf')"
+          ></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="filtros">
+        <div class="filtro">
+          <label for="rc-vista">Ver por</label>
+          <p-dropdown
+            inputId="rc-vista"
+            [options]="vistas"
+            [(ngModel)]="vista"
+            optionLabel="label"
+            optionValue="value"
+          />
+        </div>
+        <div class="filtro">
+          <label for="rc-desde">Desde</label>
+          <p-datepicker
+            inputId="rc-desde"
+            [(ngModel)]="desde"
+            dateFormat="yy-mm-dd"
+            [showIcon]="true"
+            (onSelect)="consultar()"
+          />
+        </div>
+        <div class="filtro">
+          <label for="rc-hasta">Hasta</label>
+          <p-datepicker
+            inputId="rc-hasta"
+            [(ngModel)]="hasta"
+            dateFormat="yy-mm-dd"
+            [showIcon]="true"
+            (onSelect)="consultar()"
+          />
+        </div>
+        <div class="filtro">
+          <label for="rc-sede">Sede</label>
+          <p-dropdown
+            inputId="rc-sede"
+            [options]="sedesOpts"
+            [(ngModel)]="sedeId"
+            optionLabel="nombre"
+            optionValue="id"
+            (onChange)="consultar()"
+          />
+        </div>
+        <div class="filtro filtro--ancho">
+          <label>Proveedor</label>
+          <app-tercero-autocomplete
+            [terceroId]="proveedor?.id ?? null"
+            [label]="proveedor?.nombreCompleto ?? null"
+            rol="PROVEEDOR"
+            placeholder="Todos los proveedores"
+            (seleccionado)="onProveedor($event)"
+          />
+        </div>
+      </div>
+
+      <dl class="totales" *ngIf="reporte?.totales as t">
+        <div class="dato">
+          <dt>Compras</dt>
+          <dd>{{ t.compras }}</dd>
+        </div>
+        <div class="dato">
+          <dt>Base</dt>
+          <dd>{{ t.base | currency: "COP" : "symbol-narrow" : "1.0-0" }}</dd>
+        </div>
+        <div class="dato">
+          <dt>IVA</dt>
+          <dd>{{ t.iva | currency: "COP" : "symbol-narrow" : "1.0-0" }}</dd>
+        </div>
+        <div class="dato">
+          <dt>Devoluciones ({{ t.notasCredito }})</dt>
+          <dd>{{ t.valorNotasCredito | currency: "COP" : "symbol-narrow" : "1.0-0" }}</dd>
+        </div>
+        <div class="dato">
+          <dt>Retenciones</dt>
+          <dd>{{ t.retenciones | currency: "COP" : "symbol-narrow" : "1.0-0" }}</dd>
+        </div>
+        <div class="dato dato--total">
+          <dt>Total comprado</dt>
+          <dd>{{ t.total | currency: "COP" : "symbol-narrow" : "1.0-0" }}</dd>
+        </div>
+      </dl>
+
+      <!-- Por documento -->
+      <p-table
+        *ngIf="vista === 'DOCUMENTO'"
+        [value]="reporte?.documentos ?? []"
+        [loading]="loading"
+        [paginator]="true"
+        [rows]="15"
+        [rowsPerPageOptions]="[15, 30, 50, 100]"
+        showGridlines
+        sortMode="single"
+        [tableStyle]="{ 'min-width': '860px' }"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="fecha" style="width: 120px">Fecha <p-sortIcon field="fecha" /></th>
+            <th style="min-width: 150px">Documento</th>
+            <th pSortableColumn="proveedorNombre" style="min-width: 190px">
+              Proveedor <p-sortIcon field="proveedorNombre" />
+            </th>
+            <th pSortableColumn="base" class="text-right">Base <p-sortIcon field="base" /></th>
+            <th pSortableColumn="iva" class="text-right">IVA <p-sortIcon field="iva" /></th>
+            <th pSortableColumn="total" class="text-right">Total <p-sortIcon field="total" /></th>
+            <th class="text-right">Retenciones</th>
+            <th class="text-right">Neto a pagar</th>
+            <th style="width: 60px" class="text-center">Ver</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-d>
+          <tr>
+            <td>{{ d.fecha | fechaEs }}</td>
+            <td>
+              <span class="principal">{{ d.numeroCompra || "#" + d.id }}</span>
+              <span class="secundario">{{ tipoLabel(d.tipoDocumento) }}</span>
+            </td>
+            <td>
+              <span class="principal">{{ d.proveedorNombre }}</span>
+              <span class="secundario">{{ d.sucursalNombre }}</span>
+            </td>
+            <td class="num">{{ d.base | currency: "COP" : "symbol-narrow" : "1.0-0" }}</td>
+            <td class="num">{{ d.iva | currency: "COP" : "symbol-narrow" : "1.0-0" }}</td>
+            <td class="num num--fuerte" [class.num--resta]="d.total < 0">
+              {{ d.total | currency: "COP" : "symbol-narrow" : "1.0-0" }}
+            </td>
+            <td class="num">{{ d.retenciones | currency: "COP" : "symbol-narrow" : "1.0-0" }}</td>
+            <td class="num">{{ d.neto | currency: "COP" : "symbol-narrow" : "1.0-0" }}</td>
+            <td class="text-center">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-eye"
+                class="p-button-text p-button-sm"
+                pTooltip="Ver detalle"
+                tooltipPosition="left"
+                aria-label="Ver detalle de la compra"
+                (click)="verCompra(d)"
+              ></button>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="9"><ng-container *ngTemplateOutlet="vacio" /></td></tr>
+        </ng-template>
+      </p-table>
+
+      <!-- Por proveedor -->
+      <p-table
+        *ngIf="vista === 'PROVEEDOR'"
+        [value]="reporte?.proveedores ?? []"
+        [loading]="loading"
+        [paginator]="true"
+        [rows]="15"
+        [rowsPerPageOptions]="[15, 30, 50, 100]"
+        showGridlines
+        [tableStyle]="{ 'min-width': '820px' }"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="proveedorNombre" style="min-width: 210px">
+              Proveedor <p-sortIcon field="proveedorNombre" />
+            </th>
+            <th pSortableColumn="compras" class="text-right">Compras <p-sortIcon field="compras" /></th>
+            <th pSortableColumn="base" class="text-right">Base <p-sortIcon field="base" /></th>
+            <th pSortableColumn="iva" class="text-right">IVA <p-sortIcon field="iva" /></th>
+            <th pSortableColumn="total" class="text-right">Total <p-sortIcon field="total" /></th>
+            <th class="text-right">% del total</th>
+            <th pSortableColumn="ultimaCompra">Última compra <p-sortIcon field="ultimaCompra" /></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-p>
+          <tr>
+            <td>
+              <span class="principal">{{ p.proveedorNombre }}</span>
+              <span class="secundario">{{ p.proveedorDocumento }}</span>
+            </td>
+            <td class="num">
+              {{ p.compras }}
+              <span class="secundario" *ngIf="p.notasCredito">+ {{ p.notasCredito }} nota(s) crédito</span>
+            </td>
+            <td class="num">{{ p.base | currency: "COP" : "symbol-narrow" : "1.0-0" }}</td>
+            <td class="num">{{ p.iva | currency: "COP" : "symbol-narrow" : "1.0-0" }}</td>
+            <td class="num num--fuerte">{{ p.total | currency: "COP" : "symbol-narrow" : "1.0-0" }}</td>
+            <td class="num">{{ p.participacion | number: "1.0-1" }}%</td>
+            <td>{{ p.ultimaCompra ? (p.ultimaCompra | fechaEs) : "—" }}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="7"><ng-container *ngTemplateOutlet="vacio" /></td></tr>
+        </ng-template>
+      </p-table>
+
+      <!-- Por producto -->
+      <ng-container *ngIf="vista === 'PRODUCTO'">
+        <p-table
+          [value]="reporte?.productos ?? []"
+          [loading]="loading"
+          [paginator]="true"
+          [rows]="15"
+          [rowsPerPageOptions]="[15, 30, 50, 100]"
+          showGridlines
+          [tableStyle]="{ 'min-width': '980px' }"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th pSortableColumn="nombre" style="min-width: 210px">Producto <p-sortIcon field="nombre" /></th>
+              <th pSortableColumn="cantidad" class="text-right">Cantidad <p-sortIcon field="cantidad" /></th>
+              <th pSortableColumn="costoPromedio" class="text-right">
+                Costo promedio <p-sortIcon field="costoPromedio" />
+              </th>
+              <th class="text-right">Con IVA</th>
+              <th pSortableColumn="total" class="text-right">Total <p-sortIcon field="total" /></th>
+              <th style="min-width: 170px">Proveedor más barato</th>
+              <th style="min-width: 170px">Proveedor más caro</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-p>
+            <tr>
+              <td>
+                <span class="principal">{{ p.nombre }}</span>
+                <span class="secundario">{{ p.sku }}</span>
+              </td>
+              <td class="num">{{ p.cantidad | number: "1.0-4" }} {{ p.unidadAbreviatura }}</td>
+              <td class="num">
+                {{ p.costoPromedio != null ? (p.costoPromedio | currency: "COP" : "symbol-narrow" : "1.0-0") : "—" }}
+              </td>
+              <td class="num">
+                {{ p.costoPromedioConIva != null ? (p.costoPromedioConIva | currency: "COP" : "symbol-narrow" : "1.0-0") : "—" }}
+              </td>
+              <td class="num num--fuerte">{{ p.total | currency: "COP" : "symbol-narrow" : "1.0-0" }}</td>
+              <td>
+                <ng-container *ngIf="p.proveedores as pr; else sinProveedor">
+                  <span class="principal">{{ pr.baratoProveedorNombre }}</span>
+                  <span class="precio precio--barato">
+                    {{ pr.baratoPrecio | currency: "COP" : "symbol-narrow" : "1.0-0" }}
+                  </span>
+                </ng-container>
+              </td>
+              <td>
+                <ng-container *ngIf="p.proveedores?.caroProveedorNombre; else sinProveedor">
+                  <span class="principal">{{ p.proveedores.caroProveedorNombre }}</span>
+                  <span class="precio precio--caro">
+                    {{ p.proveedores.caroPrecio | currency: "COP" : "symbol-narrow" : "1.0-0" }}
+                  </span>
+                </ng-container>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="7"><ng-container *ngTemplateOutlet="vacio" /></td></tr>
+          </ng-template>
+        </p-table>
+        <p class="nota">
+          Más barato y más caro comparan el último precio de cada proveedor, sin IVA, aunque esa compra
+          sea anterior al rango. Los costos no incluyen fletes.
+        </p>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<ng-template #sinProveedor><span class="secundario">—</span></ng-template>
+
+<ng-template #vacio>
+  <div class="empty-state" *ngIf="!loading">
+    <i class="pi pi-chart-bar"></i>
+    <p>No hay compras con estos filtros. Pruebe con otro rango de fechas.</p>
+  </div>
+</ng-template>
+
+<app-detalle-compra
+  [visible]="showDetalle"
+  [compraId]="compraId"
+  (closed)="cerrarDetalle()"
+  (anulada)="onAnulada()"
+/>

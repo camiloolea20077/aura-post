@@ -1,0 +1,228 @@
+// El encabezado y el pie del p-dialog son el estándar global (styles.scss).
+
+.cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 368px;
+}
+
+.opciones {
+  padding: 1.25rem 1.5rem;
+  min-width: 0;
+
+  section + section {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  h3 {
+    margin: 0 0 0.85rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+}
+
+.contenido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  label {
+    font-size: 0.88rem;
+    color: #1e293b;
+    cursor: pointer;
+  }
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1.5rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+
+  label,
+  .rotulo {
+    font-size: 0.8rem;
+    color: #475569;
+  }
+
+  .rotulo {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+
+    b {
+      font-weight: 600;
+      color: #1e293b;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
+
+  ::ng-deep .p-dropdown,
+  ::ng-deep .p-select,
+  ::ng-deep .p-inputnumber,
+  ::ng-deep .p-inputnumber-input {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.ayuda {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+.contenido + .ayuda {
+  margin-top: 0.7rem;
+}
+
+// ── Vista previa ──
+.previa {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  background: #f1f5f9;
+  border-left: 1px solid #e2e8f0;
+
+  .ayuda {
+    text-align: center;
+  }
+}
+
+.previa__bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+
+  // Las filas que no quepan se cortan: basta ver el acomodo.
+  &--hoja {
+    flex: 1;
+    max-height: 240px;
+    overflow: hidden;
+  }
+}
+
+.previa__titulo {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+// Papel: blanco y negro, igual que sale impreso.
+.papel {
+  box-sizing: border-box;
+  background: #fff;
+  color: #000;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+
+  &--muestra {
+    width: 230px;
+    max-width: 100%;
+    align-self: center;
+
+    .etiqueta {
+      outline: none;
+    }
+  }
+}
+
+.hoja {
+  display: grid;
+  width: 100%;
+}
+
+.etiqueta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+  overflow: hidden;
+  outline: 1px dashed #cbd5e1;
+
+  img {
+    display: block;
+    height: auto;
+    margin: 5px 0;
+  }
+}
+
+.e-nombre {
+  width: 100%;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.e-sku {
+  margin-top: 3px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.e-precio {
+  margin-top: 5px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.e-codigo {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: "Courier New", Courier, monospace;
+  line-height: 1.15;
+}
+
+@media (max-width: 860px) {
+  .cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // En el teléfono la vista previa va primero: es lo que se está ajustando.
+  .previa {
+    order: -1;
+    border-left: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  // Con la muestra basta: la hoja empujaría las opciones fuera de la pantalla.
+  .previa__bloque--hoja {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// PrimeNG pinta la X en gris: sobre el encabezado azul no se veía.
+::ng-deep .dialogo-etiquetas .p-dialog-header .p-button {
+  color: #fff;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
+}
